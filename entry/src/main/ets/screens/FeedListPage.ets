@@ -1,0 +1,410 @@
+// Screen "FeedList": Feeder's home. The articles of the selected feed, tag or all feeds as cards; the navigation
+// drawer of feeds and tags with their unread counts; the bar's search, filter and overflow; mark all as read.
+import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AppColors, Size, Space, Type } from '../theme/Theme';
+import { AppBar, BottomSheet, ChoiceRow, DrawerItem, Fab, Icons, IconButton, NavDrawer, PrimaryButton, Snackbar } from '../kit/Kit';
+import { FeedStore } from '../model/FeedStore';
+import { Feed } from '../model/Feed';
+import { FeedItem } from '../model/FeedItem';
+import { feedDate } from '../model/Format';
+import { HomeShown } from '../common/BackBridge';
+import { ArticleCard } from '../components/feedlist/ArticleCard';
+import { EmptyFeedState } from '../components/feedlist/EmptyFeedState';
+
+const TAG = 'FeedList';
+
+@ComponentV2
+export struct FeedListPage {
+  @Consumer('pathStack') pathStack: NavPathStack = new NavPathStack();
+  @Local feeds: Feed[] = [];
+  @Local tags: string[] = [];
+  @Local items: FeedItem[] = [];
+  @Local drawerItems: DrawerItem[] = [];
+  @Local title: ResourceStr = $r('app.string.all_feeds');
+  @Local currentDrawerId: string = 'drawer_all';
+  @Local onlyUnread: boolean = true;
+  @Local onlyRead: boolean = true;
+  @Local drawerShown: boolean = false;
+  @Local menuShown: boolean = false;
+  @Local filterShown: boolean = false;
+  @Local refreshing: boolean = false;
+  @Local loadFailed: boolean = false;
+  private scopeFeedId: string = '';
+  private scopeTag: string = '';
+  private feedNames: Map<string, string> = new Map<string, string>();
+  private allFeedsName: string = '';
+  private store: FeedStore = FeedStore.getInstance();
+
+  aboutToAppear(): void {
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      this.allFeedsName = ctx.resourceManager.getStringByNameSync('all_feeds');
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'resource lookup failed: %{public}s', JSON.stringify(e));
+    }
+    HomeShown.set(() => {
+      this.reload();
+    });
+    this.reload();
+  }
+
+  aboutToDisappear(): void {
+    HomeShown.set(null);
+  }
+
+  private async reload(): Promise<void> {
+    try {
+      this.feeds = await this.store.listFeeds();
+      this.tags = await this.store.listTags();
+      const total = await this.store.unreadTotal();
+      this.feedNames.clear();
+      for (const f of this.feeds) {
+        this.feedNames.set(f.id, f.title);
+      }
+      await this.buildDrawer(total);
+      this.items = await this.store.listItems(this.scopeFeedId, this.scopeTag, this.onlyUnread, this.onlyRead);
+      this.loadFailed = false;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'reload failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
+  private label(name: string, count: number): ResourceStr {
+    return count > 0 ? $r('app.string.drawer_item_count', name, count) : name;
+  }
+
+  private async buildDrawer(total: number): Promise<void> {
+    const items: DrawerItem[] = [];
+    items.push({
+      id: 'drawer_all',
+      label: this.label(this.allFeedsName === '' ? 'All feeds' : this.allFeedsName, total)
+    });
+    let ti = 0;
+    for (const tag of this.tags) {
+      const n = await this.store.unreadByTag(tag);
+      items.push({ id: 'drawer_tag_' + ti, label: this.label(tag, n) });
+      ti++;
+    }
+    let fi = 0;
+    for (const feed of this.feeds) {
+      const n = await this.store.unreadByFeed(feed.id);
+      items.push({ id: 'drawer_feed_' + fi, label: this.label(feed.title, n), symbol: Icons.listView });
+      fi++;
+    }
+    this.drawerItems = items;
+  }
+
+  private pick(id: string): void {
+    if (id === 'drawer_all') {
+      this.scopeFeedId = '';
+      this.scopeTag = '';
+      this.title = $r('app.string.all_feeds');
+    } else if (id.startsWith('drawer_tag_')) {
+      const tag = this.tagAt(Number(id.substring('drawer_tag_'.length)));
+      this.scopeFeedId = '';
+      this.scopeTag = tag;
+      this.title = tag;
+    } else if (id.startsWith('drawer_feed_')) {
+      const feed = this.feedAt(Number(id.substring('drawer_feed_'.length)));
+      this.scopeFeedId = feed === null ? '' : feed.id;
+      this.scopeTag = '';
+      this.title = feed === null ? $r('app.string.all_feeds') : feed.title;
+    }
+    this.currentDrawerId = id;
+    this.reload();
+  }
+
+  private tagAt(index: number): string {
+    return index >= 0 && index < this.tags.length ? this.tags[index] : '';
+  }
+
+  private feedAt(index: number): Feed | null {
+    return index >= 0 && index < this.feeds.length ? this.feeds[index] : null;
+  }
+
+  private nameOf(feedId: string): string {
+    const n = this.feedNames.get(feedId);
+    return n === undefined ? '' : n;
+  }
+
+  private async markAllRead(): Promise<void> {
+    try {
+      await this.store.markAllRead(this.scopeFeedId, this.scopeTag);
+      await this.reload();
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'mark all read failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
+  private async markRead(id: string): Promise<void> {
+    try {
+      await this.store.markRead(id, true);
+      await this.reload();
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'mark read failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
+  private async doSync(): Promise<void> {
+    this.refreshing = true;
+    try {
+      await this.store.syncAll();
+      await this.reload();
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'sync failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    } finally {
+      this.refreshing = false;
+    }
+  }
+
+  private async open(item: FeedItem): Promise<void> {
+    try {
+      await this.store.markRead(item.id, true);
+      await this.reload();
+      this.pathStack.pushPathByName('Reader', item.id);
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'open article failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
+  @Builder
+  barActions() {
+    IconButton({
+      symbol: Icons.search, label: $r('app.string.add_feed'), eid: 'open_search',
+      onTap: () => {
+        this.pathStack.pushPathByName('AddFeed', '');
+      }
+    })
+    IconButton({
+      symbol: Icons.filter, label: $r('app.string.filter_noun'), eid: 'open_filter',
+      onTap: () => {
+        this.filterShown = true;
+      }
+    })
+    IconButton({
+      symbol: Icons.more, label: $r('app.string.open_menu'), eid: 'open_menu',
+      onTap: () => {
+        this.menuShown = true;
+      }
+    }).bindMenu(this.menuShown, this.menu, { onDisappear: () => { this.menuShown = false; } })
+  }
+
+  @Builder
+  menu() {
+    Menu() {
+      MenuItem({ content: $r('app.string.mark_all_as_read') })
+        .id('menu_mark_all_read')
+        .onClick(() => {
+          this.menuShown = false;
+          this.markAllRead();
+        })
+      MenuItem({ content: $r('app.string.synchronize_feeds') })
+        .id('menu_sync_feeds')
+        .onClick(() => {
+          this.menuShown = false;
+          this.doSync();
+        })
+      MenuItem({ content: $r('app.string.add_feed') })
+        .id('menu_add_feed')
+        .onClick(() => {
+          this.menuShown = false;
+          this.pathStack.pushPathByName('AddFeed', '');
+        })
+    }
+  }
+
+  @Builder
+  filterContent() {
+    Column({ space: Space.s }) {
+      ChoiceRow({
+        title: $r('app.string.unread_adjective'),
+        selected: this.onlyUnread,
+        eid: 'filter_unread',
+        onTap: () => {
+          this.onlyUnread = !this.onlyUnread;
+        }
+      })
+      ChoiceRow({
+        title: $r('app.string.read_adjective'),
+        selected: this.onlyRead,
+        eid: 'filter_read',
+        onTap: () => {
+          this.onlyRead = !this.onlyRead;
+        }
+      })
+      PrimaryButton({
+        label: $r('app.string.kit_ok'),
+        eid: 'filter_done',
+        onTap: () => {
+          this.filterShown = false;
+          this.reload();
+        }
+      })
+    }
+    .width('100%')
+    .padding(Space.l)
+  }
+
+  @Builder
+  swipeReadBar() {
+    Row({ space: Space.s }) {
+      SymbolGlyph(Icons.check).fontSize(Size.icon).fontColor([AppColors.onBrand])
+      Text($r('app.string.mark_as_read')).fontSize(Type.body).fontColor(AppColors.onBrand)
+    }
+    .height('100%')
+    .padding({ left: Space.l, right: Space.l })
+    .backgroundColor(AppColors.brand)
+  }
+
+  @Builder
+  listContent() {
+    List({ space: Space.m }) {
+      Repeat<FeedItem>(this.items).each((ri: RepeatItem<FeedItem>) => {
+        ListItem() {
+          ArticleCard({
+            eid: 'article_row_' + ri.index,
+            titleId: 'article_title_' + ri.index,
+            unreadId: 'article_unread_' + ri.index,
+            title: ri.item.title,
+            summary: ri.item.summary,
+            image: ri.item.image,
+            feedName: this.nameOf(ri.item.feedId),
+            date: feedDate(ri.item.datePublished),
+            unread: !ri.item.read,
+            onTap: () => {
+              this.open(ri.item);
+            }
+          })
+        }
+        .swipeAction({
+          end: {
+            builder: () => {
+              this.swipeReadBar();
+            },
+            onAction: () => {
+              this.markRead(ri.item.id);
+            }
+          }
+        })
+      })
+        .key((item: FeedItem) => `${item.id}_${item.read}_${item.title}_${item.datePublished}`)
+        .virtualScroll()
+    }
+    .id('article_list')
+    .width('100%')
+    .height('100%')
+    .scrollBar(BarState.Off)
+    .contentEndOffset(96)
+    .padding({ left: Space.l, right: Space.l, top: Space.m })
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      Column() {
+        AppBar({
+          title: this.title,
+          showBack: false,
+          leading: 'menu',
+          backId: 'open_drawer',
+          onBack: () => {
+            this.drawerShown = true;
+          },
+          actions: () => {
+            this.barActions();
+          }
+        })
+        if (this.onlyUnread && !this.onlyRead) {
+          Text($r('app.string.showing_only_unread_articles'))
+            .id('filter_banner')
+            .fontSize(Type.secondary)
+            .fontColor(AppColors.textSecondary)
+            .width('100%')
+            .padding({ left: Space.l, right: Space.l, top: Space.s, bottom: Space.s })
+            .backgroundColor(AppColors.surface)
+        }
+        if (this.items.length === 0) {
+          EmptyFeedState({
+            onOpenFeed: () => {
+              this.drawerShown = true;
+            },
+            onAddFeed: () => {
+              this.pathStack.pushPathByName('AddFeed', '');
+            }
+          })
+        } else {
+          Stack() {
+            Refresh({ refreshing: this.refreshing }) {
+              this.listContent();
+            }
+            .width('100%')
+            .height('100%')
+            .onRefreshing(() => {
+              this.doSync();
+            })
+          }
+          .layoutWeight(1)
+          .width('100%')
+        }
+      }
+      .width('100%')
+      .height('100%')
+
+      if (this.items.length > 0) {
+        Fab({
+          symbol: Icons.check,
+          label: $r('app.string.mark_all_as_read'),
+          eid: 'mark_all_read',
+          onTap: () => {
+            this.markAllRead();
+          }
+        })
+      }
+
+      if (this.loadFailed) {
+        Snackbar({
+          message: $r('app.string.load_failed'),
+          actionLabel: $r('app.string.kit_ok'),
+          eid: 'error_bar',
+          actionId: 'error_dismiss',
+          onAction: () => {
+            this.loadFailed = false;
+          }
+        })
+      }
+
+      BottomSheet({
+        shown: this.filterShown,
+        title: $r('app.string.filter_noun'),
+        eid: 'filter_sheet',
+        onClose: () => {
+          this.filterShown = false;
+        },
+        content: () => {
+          this.filterContent();
+        }
+      })
+
+      NavDrawer({
+        shown: this.drawerShown,
+        items: this.drawerItems,
+        current: this.currentDrawerId,
+        onPick: (id: string) => {
+          this.pick(id);
+        },
+        onClose: () => {
+          this.drawerShown = false;
+        }
+      })
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor(AppColors.background)
+    .id('page_FeedList')
+  }
+}

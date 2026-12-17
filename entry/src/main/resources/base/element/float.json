@@ -1,0 +1,24 @@
+{
+  "float": [
+    {
+      "name": "page_text_font_size",
+      "value": "50fp"
+    },
+    {
+      "name": "type_display",
+      "value": "28fp"
+    },
+    {
+      "name": "type_title",
+      "value": "22fp"
+    },
+    {
+      "name": "type_body",
+      "value": "16fp"
+    },
+    {
+      "name": "type_secondary",
+      "value": "12fp"
+    }
+  ]
+}

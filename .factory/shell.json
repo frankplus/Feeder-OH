@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "at": "2026-12-17T18:53:07.710Z",
+  "api": 23,
+  "template": "EmptyAbility",
+  "icon": "given",
+  "files": {
+    "AppScope/resources/base/media/background.png": "ad6ab05bab18908880484e73391d9ba6ea528038",
+    "AppScope/resources/base/media/foreground.png": "3e7696f9b20dc204d4e32b7e0de30d20eaa2ff7e",
+    "entry/src/main/ets/common/BackBridge.ets": "b1fa810213918e2bf1d73dc12d0ed608c6ad0873",
+    "entry/src/main/ets/entryability/EntryAbility.ets": "ba922dad8724f9dc3688e233eff13d2eecbb502a",
+    "entry/src/main/ets/kit/Kit.ets": "7ce984542263c3ff6b41769367e6e6e22ebbd29d",
+    "entry/src/main/ets/model/Feed.ets": "1db27dc308be608106e2eaab5eda04648fc889cf",
+    "entry/src/main/ets/model/FeedItem.ets": "0d405cea4268264f5a870e956f6cf43a06cd7056",
+    "entry/src/main/ets/model/FeedStore.ets": "73a291a2b919879037a500b669b7908d782fe208",
+    "entry/src/main/ets/model/SearchResult.ets": "7dfaa674795bbffb2bc8260c4012e84ef0c59bce",
+    "entry/src/main/ets/pages/Index.ets": "0c42738959c5d993d4f602eabd3c92ec9d1f75fa",
+    "entry/src/main/ets/screens/AddFeedPage.ets": "4ffae9fbbeb7830e78c8671d3f1acc557b65dad0",
+    "entry/src/main/ets/screens/ArticleWebPage.ets": "5516781270e01e5e3803c60289a3bdaef5c90c49",
+    "entry/src/main/ets/screens/FeedListPage.ets": "0ba896b398ae5da067c0b94124178e7825566471",
+    "entry/src/main/ets/screens/ReaderPage.ets": "8f317bf7fa9f26807e2e5c1338c302946709d956",
+    "entry/src/main/ets/theme/Theme.ets": "584e716a435196b51050e6f9add9ae07c7ca6e22",
+    "entry/src/main/resources/base/media/background.png": "ad6ab05bab18908880484e73391d9ba6ea528038",
+    "entry/src/main/resources/base/media/foreground.png": "3e7696f9b20dc204d4e32b7e0de30d20eaa2ff7e",
+    "entry/src/main/resources/base/media/startIcon.png": "66cda6310e8130a41fd3a34fab028e62aa697776",
+    "entry/src/ohosTest/ets/test/Index.test.ets": "7597768f70051f267c8459a0ceb4dcb6f3e1b5be"
+  },
+  "own": []
+}

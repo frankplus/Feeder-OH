@@ -1,0 +1,320 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "A libre RSS, Atom and JSON Feed reader: feeds in a navigation drawer with their tags and unread counts, their articles as cards, and a reader that renders the article's HTML."
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "A libre RSS, Atom and JSON Feed reader for OpenHarmony."
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Feeder"
+    },
+    {
+      "name": "app_name",
+      "value": "Feeder"
+    },
+    {
+      "name": "kit_back",
+      "value": "Back"
+    },
+    {
+      "name": "kit_menu",
+      "value": "Open navigation"
+    },
+    {
+      "name": "kit_close",
+      "value": "Close"
+    },
+    {
+      "name": "kit_end_selection",
+      "value": "End selection"
+    },
+    {
+      "name": "kit_ok",
+      "value": "OK"
+    },
+    {
+      "name": "kit_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "title_FeedList",
+      "value": "All feeds"
+    },
+    {
+      "name": "title_AddFeed",
+      "value": "Add feed"
+    },
+    {
+      "name": "title_Reader",
+      "value": "Article"
+    },
+    {
+      "name": "title_ArticleWeb",
+      "value": "Web view"
+    },
+    {
+      "name": "permission_reason_internet",
+      "value": "To fetch feeds and their articles"
+    },
+    {
+      "name": "all_feeds",
+      "value": "All feeds"
+    },
+    {
+      "name": "drawer_item_count",
+      "value": "%1$s (%2$d)"
+    },
+    {
+      "name": "empty_feed_top",
+      "value": "Nothing to read here. Would you like to…"
+    },
+    {
+      "name": "empty_feed_open",
+      "value": "Open another feed?"
+    },
+    {
+      "name": "empty_feed_add",
+      "value": "Add more feeds?"
+    },
+    {
+      "name": "showing_only_unread_articles",
+      "value": "Showing only unread articles"
+    },
+    {
+      "name": "mark_all_as_read",
+      "value": "Mark all as read"
+    },
+    {
+      "name": "mark_as_read",
+      "value": "Mark as read"
+    },
+    {
+      "name": "mark_as_unread",
+      "value": "Mark as unread"
+    },
+    {
+      "name": "synchronize_feeds",
+      "value": "Sync feeds"
+    },
+    {
+      "name": "sync",
+      "value": "Sync"
+    },
+    {
+      "name": "add_feed",
+      "value": "Add feed"
+    },
+    {
+      "name": "filter_noun",
+      "value": "Filter"
+    },
+    {
+      "name": "unread_adjective",
+      "value": "Unread"
+    },
+    {
+      "name": "read_adjective",
+      "value": "Read"
+    },
+    {
+      "name": "saved_adjective",
+      "value": "Saved"
+    },
+    {
+      "name": "recently_read_adjective",
+      "value": "Recently read"
+    },
+    {
+      "name": "open_menu",
+      "value": "Open menu"
+    },
+    {
+      "name": "open_settings",
+      "value": "Open settings"
+    },
+    {
+      "name": "settings",
+      "value": "Settings"
+    },
+    {
+      "name": "nothing_to_display",
+      "value": "Nothing to display!"
+    },
+    {
+      "name": "no_feeds",
+      "value": "No feeds"
+    },
+    {
+      "name": "add_feed_search_hint",
+      "value": "Feed URL"
+    },
+    {
+      "name": "search_feed_empty_hint",
+      "value": "Enter a feed address"
+    },
+    {
+      "name": "search_verb",
+      "value": "Search"
+    },
+    {
+      "name": "title",
+      "value": "Title"
+    },
+    {
+      "name": "tag",
+      "value": "Tag"
+    },
+    {
+      "name": "url",
+      "value": "URL"
+    },
+    {
+      "name": "cancel_search",
+      "value": "Cancel search"
+    },
+    {
+      "name": "invalid_url",
+      "value": "Not a valid URL"
+    },
+    {
+      "name": "no_feeds_in_the_page",
+      "value": "No feeds in the page"
+    },
+    {
+      "name": "failed_to_parse_rss_feed",
+      "value": "Failed to parse RSS feed"
+    },
+    {
+      "name": "failed_to_parse_json_feed",
+      "value": "Failed to parse JSON feed"
+    },
+    {
+      "name": "failed_to_parse_the_page",
+      "value": "Failed to parse the page"
+    },
+    {
+      "name": "failed_to_download",
+      "value": "Failed to download"
+    },
+    {
+      "name": "http_error",
+      "value": "HTTP error"
+    },
+    {
+      "name": "unsupported_content_type",
+      "value": "Unsupported content type"
+    },
+    {
+      "name": "no_body_in_response",
+      "value": "No body in response"
+    },
+    {
+      "name": "content_is_not_html",
+      "value": "Content is not HTML"
+    },
+    {
+      "name": "could_not_load_url",
+      "value": "Could not load URL"
+    },
+    {
+      "name": "save_article",
+      "value": "Save article"
+    },
+    {
+      "name": "saved_article",
+      "value": "Saved article"
+    },
+    {
+      "name": "open_in_web_view",
+      "value": "Open in Web view"
+    },
+    {
+      "name": "share",
+      "value": "Share"
+    },
+    {
+      "name": "open_in_browser",
+      "value": "Open in web browser"
+    },
+    {
+      "name": "go_back",
+      "value": "Go back"
+    },
+    {
+      "name": "go_to_feed",
+      "value": "Go to %1$s"
+    },
+    {
+      "name": "by_author_on_date",
+      "value": "%1$s, %2$s"
+    },
+    {
+      "name": "on_date",
+      "value": "%1$s"
+    },
+    {
+      "name": "article_image",
+      "value": "Article image"
+    },
+    {
+      "name": "feed_icon",
+      "value": "Feed Icon"
+    },
+    {
+      "name": "reading_time_one",
+      "value": "%1$s minute"
+    },
+    {
+      "name": "reading_time_other",
+      "value": "%1$s minutes"
+    },
+    {
+      "name": "open_enclosed_media",
+      "value": "Open enclosed media"
+    },
+    {
+      "name": "failed_to_open_article",
+      "value": "Could not open article"
+    },
+    {
+      "name": "no_activity_for_link",
+      "value": "Install something to open this link with first"
+    },
+    {
+      "name": "load_failed",
+      "value": "Could not load feeds"
+    },
+    {
+      "name": "retry",
+      "value": "Retry"
+    },
+    {
+      "name": "error",
+      "value": "Error"
+    },
+    {
+      "name": "something_went_wrong",
+      "value": "Something went wrong"
+    },
+    {
+      "name": "no_url",
+      "value": "No URL"
+    },
+    {
+      "name": "loading",
+      "value": "Loading…"
+    },
+    {
+      "name": "article",
+      "value": "Article"
+    },
+    {
+      "name": "copied_to_clipboard",
+      "value": "Copied to clipboard"
+    }
+  ]
+}

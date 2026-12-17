@@ -1,0 +1,1020 @@
+{
+  "name": "Feeder",
+  "bundle": "com.oniro.factory.feeder",
+  "label": "Feeder",
+  "summary": "A libre RSS, Atom and JSON Feed reader: feeds in a navigation drawer with their tags and unread counts, their articles as cards, and a reader that renders the article's HTML. Feeds refresh by hand and on a schedule, and articles stay readable offline.",
+  "design": {
+    "brand": "#0B8043",
+    "navigation": "the article list of the chosen feed is the home screen; the feeds and their tags are in a navigation drawer reached from its bar; adding a feed, and the reader, are pushed on the stack",
+    "tone": "the original's texts, word for word",
+    "look": {
+      "type.display": 28,
+      "type.title": 22,
+      "type.body": 16,
+      "type.secondary": 12,
+      "space.l": 16
+    }
+  },
+  "screens": [
+    {
+      "name": "FeedList",
+      "title": "All feeds",
+      "home": true,
+      "purpose": "The articles of the selected feed, tag or all feeds, as cards (image, title and summary, feed name and date, an unread marker), newest first. The bar's menu button opens the navigation drawer of feeds grouped under their tags with their unread counts; its search button opens Add feed; its filter button chooses which read states to show; its overflow offers Mark all as read, Sync feeds and Add feed. A card opens the reader and marks it read; swiping marks it read; the floating button marks all as read; pulling down refreshes. Before any feed has an article: a text that says nothing is here, with links to add a feed.",
+      "mustShow": [
+        "id=open_drawer",
+        "id=empty_state"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": [
+          "s09",
+          "s16",
+          "s43",
+          "s44",
+          "s45",
+          "s01",
+          "s17"
+        ]
+      }
+    },
+    {
+      "name": "AddFeed",
+      "title": "Add feed",
+      "purpose": "A field for a feed or site URL and a Search button; below, the feed or feeds that URL holds (its title and description), with a Title and a Tag the feed is saved under, and an Add feed button. A URL that is not a feed says so instead of a result.",
+      "mustShow": [
+        "id=feed_url_input",
+        "id=search_feed"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": [
+          "s11"
+        ]
+      }
+    },
+    {
+      "name": "Reader",
+      "title": "Article",
+      "param": "article id (string)",
+      "purpose": "One article: its title, the feed it is from, the author and date, its estimated reading time, a button to mark it unread again, and its HTML body rendered with images, links, lists and block quotes. The bar opens the article's own page in the app's web view, and its overflow shares the article or opens it in a browser.",
+      "mustShow": [
+        "id=article_title",
+        "id=mark_unread"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": [
+          "s46",
+          "s47"
+        ]
+      }
+    },
+    {
+      "name": "ArticleWeb",
+      "title": "Web view",
+      "param": "article id (string)",
+      "purpose": "The article's own page, from the feed, in the app's web view.",
+      "mustShow": [
+        "id=article_web"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": []
+      }
+    }
+  ],
+  "routes": [
+    {
+      "from": "FeedList",
+      "to": "AddFeed",
+      "trigger": "id=open_search"
+    },
+    {
+      "from": "FeedList",
+      "to": "AddFeed",
+      "trigger": "id=menu_add_feed",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        }
+      ]
+    },
+    {
+      "from": "FeedList",
+      "to": "Reader",
+      "trigger": "id=article_row_0",
+      "given": "seed"
+    },
+    {
+      "from": "Reader",
+      "to": "ArticleWeb",
+      "trigger": "id=open_web_view",
+      "given": "seed"
+    }
+  ],
+  "entities": [
+    {
+      "name": "SearchResult",
+      "persistence": "memory",
+      "fields": [
+        {
+          "name": "url",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "name": "Feed",
+      "persistence": "rdb",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "url",
+          "type": "string"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "notify",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "FeedItem",
+      "persistence": "rdb",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "feedId",
+          "type": "string"
+        },
+        {
+          "name": "guid",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "contentHtml",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "contentText",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "datePublished",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "name": "dateModified",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "name": "tags",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "attachments",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "bookmarked",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "hasFeedImage",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "name": "ohos.permission.INTERNET",
+      "reason": "To fetch feeds and their articles"
+    }
+  ],
+  "stores": [
+    {
+      "name": "FeedStore",
+      "purpose": "The feeds, their articles and their read state, in an RDB database with Feeder's own schema; it fetches and parses feeds (RSS, Atom and JSON Feed) and keeps what it parses, so articles are readable offline.",
+      "methods": [
+        {
+          "name": "listFeeds",
+          "params": [],
+          "returns": "Promise<Feed[]>",
+          "does": "Every feed, ordered by its title (case-insensitive)."
+        },
+        {
+          "name": "listTags",
+          "params": [],
+          "returns": "Promise<string[]>",
+          "does": "Every tag that a feed carries, distinct, ordered by name."
+        },
+        {
+          "name": "feedsWithTag",
+          "params": [
+            {
+              "name": "tag",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<Feed[]>",
+          "does": "The feeds whose tag equals tag ('' for the untagged ones), ordered by title."
+        },
+        {
+          "name": "unreadByFeed",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<number>",
+          "does": "How many unread articles the feed has."
+        },
+        {
+          "name": "unreadByTag",
+          "params": [
+            {
+              "name": "tag",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<number>",
+          "does": "How many unread articles the feeds with this tag have."
+        },
+        {
+          "name": "unreadTotal",
+          "params": [],
+          "returns": "Promise<number>",
+          "does": "How many unread articles there are across every feed."
+        },
+        {
+          "name": "listItems",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            },
+            {
+              "name": "tag",
+              "type": "string"
+            },
+            {
+              "name": "onlyUnread",
+              "type": "boolean"
+            },
+            {
+              "name": "onlyRead",
+              "type": "boolean"
+            }
+          ],
+          "returns": "Promise<FeedItem[]>",
+          "does": "The articles, newest first: of one feed when feedId is non-empty, else of every feed with tag when tag is non-empty, else of every feed; keeping only unread when onlyUnread, only read when onlyRead."
+        },
+        {
+          "name": "getItem",
+          "params": [
+            {
+              "name": "id",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<FeedItem | null>",
+          "does": "The article with this id, or null."
+        },
+        {
+          "name": "feedTitle",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<string>",
+          "does": "The title of the feed with this id, or ''."
+        },
+        {
+          "name": "searchFeed",
+          "params": [
+            {
+              "name": "url",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<SearchResult[]>",
+          "does": "Fetches the URL and parses what it holds: the feed itself when it is a feed, else the alternate feeds an HTML page links to. An empty list when the page holds none; rejects with the parser's typed error when the fetch or the parse fails."
+        },
+        {
+          "name": "addFeed",
+          "params": [
+            {
+              "name": "url",
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "tag",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<Feed>",
+          "does": "Adds the feed at url (its title as given, or the parsed feed's), fetches and stores its articles, and returns the feed. An already-subscribed url is updated, not duplicated."
+        },
+        {
+          "name": "syncAll",
+          "params": [],
+          "returns": "Promise<number>",
+          "does": "Fetches every feed and stores the articles it does not have yet, keeping each article's read state; returns how many feeds were fetched."
+        },
+        {
+          "name": "syncFeed",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<number>",
+          "does": "Fetches one feed and stores its new articles; returns how many were stored."
+        },
+        {
+          "name": "markRead",
+          "params": [
+            {
+              "name": "id",
+              "type": "string"
+            },
+            {
+              "name": "read",
+              "type": "boolean"
+            }
+          ],
+          "returns": "Promise<void>",
+          "does": "Sets one article's read state."
+        },
+        {
+          "name": "markAllRead",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            },
+            {
+              "name": "tag",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<void>",
+          "does": "Marks every article read: of one feed when feedId is non-empty, else of every feed with tag when tag is non-empty, else of every feed."
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "description": "three of the fixed test feeds subscribed through Add feed, dated in the past: Oniro Daily News (tag News), Oniro Atom Journal (tag Blogs) and Oniro Podcast Notes (tag Podcasts)",
+    "steps": [
+      {
+        "action": "click",
+        "selector": "id=open_search"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=feed_url_input",
+        "text": "http://localhost:8765/rss-news.xml"
+      },
+      {
+        "action": "click",
+        "selector": "id=search_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=result_card_0"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=tag_input",
+        "text": "News"
+      },
+      {
+        "action": "click",
+        "selector": "id=add_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=article_list"
+      },
+      {
+        "action": "click",
+        "selector": "id=open_search"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=feed_url_input",
+        "text": "http://localhost:8765/atom-blog.xml"
+      },
+      {
+        "action": "click",
+        "selector": "id=search_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=result_card_0"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=tag_input",
+        "text": "Blogs"
+      },
+      {
+        "action": "click",
+        "selector": "id=add_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=article_list"
+      },
+      {
+        "action": "click",
+        "selector": "id=open_search"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=feed_url_input",
+        "text": "http://localhost:8765/jsonfeed-podcast.json"
+      },
+      {
+        "action": "click",
+        "selector": "id=search_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=result_card_0"
+      },
+      {
+        "action": "inputText",
+        "selector": "id=tag_input",
+        "text": "Podcasts"
+      },
+      {
+        "action": "click",
+        "selector": "id=add_feed"
+      },
+      {
+        "action": "wait",
+        "selector": "id=article_list"
+      }
+    ]
+  },
+  "fPoints": [
+    {
+      "id": "F1",
+      "screen": "FeedList",
+      "feature": "feed-list",
+      "description": "A fresh install has no articles: the list says nothing is here, and offers to add a feed.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=empty_state"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Nothing to read here"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "screen": "FeedList",
+      "feature": "feed-list",
+      "given": "seed",
+      "description": "The drawer lists every feed grouped under its tag with its unread count, and picking a feed shows that feed's articles under its name.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "id=drawer_all"
+        },
+        {
+          "action": "wait",
+          "selector": "id=drawer_feed_0"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro Daily News"
+        },
+        {
+          "action": "click",
+          "selector": "id=drawer_feed_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_list"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "screen": "FeedList",
+      "feature": "feed-list",
+      "given": "seed",
+      "description": "Picking a tag in the drawer shows the articles of every feed under it.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "id=drawer_tag_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=drawer_tag_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_list"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "screen": "FeedList",
+      "feature": "feed-list",
+      "given": "seed",
+      "description": "The overflow menu offers Mark all as read, Sync feeds and Add feed; Back closes it without doing anything.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_mark_all_read"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_sync_feeds"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_add_feed"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=open_drawer"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "screen": "AddFeed",
+      "feature": "add-feed",
+      "description": "Searching a feed URL shows what it holds; adding it with a tag puts it in the drawer under that tag.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=feed_url_input",
+          "text": "http://localhost:8765/rss-tech.xml"
+        },
+        {
+          "action": "click",
+          "selector": "id=search_feed",
+          "expect": "id=result_card_0"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro Tech Blog"
+        },
+        {
+          "action": "inputText",
+          "selector": "id=tag_input",
+          "text": "Tech"
+        },
+        {
+          "action": "click",
+          "selector": "id=add_feed",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Tech"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro Tech Blog"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "screen": "AddFeed",
+      "feature": "add-feed",
+      "description": "A URL that is not a feed is refused, and no result is offered.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=feed_url_input",
+          "text": "http://localhost:8765/not-a-feed.html"
+        },
+        {
+          "action": "click",
+          "selector": "id=search_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=add_feed_error"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=No feeds"
+        },
+        {
+          "action": "wait",
+          "selector": "id=result_card_0",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F7",
+      "screen": "AddFeed",
+      "feature": "add-feed",
+      "description": "An empty URL is refused before anything is fetched.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=search_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=add_feed_error"
+        }
+      ]
+    },
+    {
+      "id": "F8",
+      "screen": "FeedList",
+      "feature": "article-list",
+      "given": "seed",
+      "description": "The articles show as cards with their title and the feed's name; tapping a card opens the article.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_row_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_title_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=article_row_0",
+          "expect": "id=article_title"
+        }
+      ]
+    },
+    {
+      "id": "F9",
+      "screen": "FeedList",
+      "feature": "article-list",
+      "given": "seed",
+      "description": "Opening an article marks it read: its unread marker goes.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_unread_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=article_row_0",
+          "expect": "id=article_title"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_unread_0",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "screen": "FeedList",
+      "feature": "article-list",
+      "given": "seed",
+      "description": "Mark all as read clears every unread marker.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_unread_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=mark_all_read"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_unread_0",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "screen": "FeedList",
+      "feature": "article-list",
+      "given": "seed",
+      "description": "The filter chooses the read states shown; showing only unread says so.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_filter"
+        },
+        {
+          "action": "wait",
+          "selector": "id=filter_read"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_read"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_done"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Showing only unread articles"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "screen": "FeedList",
+      "feature": "sync",
+      "given": "seed",
+      "description": "Sync feeds refreshes every feed and the app logs when it finished (the log line is \"sync finished\").",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_sync_feeds"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_list",
+          "observe": {
+            "with": "log",
+            "pattern": "sync finished",
+            "expect": "appears"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "screen": "FeedList",
+      "feature": "sync",
+      "description": "The app registers the scheduled background sync when it starts: the app logs \"sync scheduled\".",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=open_drawer",
+          "observe": {
+            "with": "log",
+            "pattern": "sync scheduled",
+            "expect": "appears"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "screen": "FeedList",
+      "feature": "offline-reading",
+      "given": "seed",
+      "parts": [
+        "doc:README.md#features/offline-reading"
+      ],
+      "description": "An article that was fetched stays readable after the app is restarted, with no network.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_row_0"
+        },
+        {
+          "action": "relaunch"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_row_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=article_row_0",
+          "expect": "id=article_title"
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "screen": "Reader",
+      "feature": "reader",
+      "given": "seed",
+      "description": "The reader shows the article's title, its author and date, its reading time and its rendered HTML body.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_title"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_byline"
+        },
+        {
+          "action": "wait",
+          "selector": "id=reading_time"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_content"
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "screen": "Reader",
+      "feature": "reader",
+      "given": "seed",
+      "description": "Mark as unread from the reader puts the article back among the unread (its marker returns).",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=mark_unread"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_unread_0"
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "screen": "Reader",
+      "feature": "reader",
+      "given": "seed",
+      "description": "Open in Web view opens the article's own page in the app.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_web_view",
+          "expect": "id=article_web"
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "screen": "Reader",
+      "feature": "reader",
+      "given": "seed",
+      "description": "The reader's overflow offers Share and Open in web browser.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=reader_menu"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_share"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_open_browser"
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "screen": "AddFeed",
+      "feature": "add-feed",
+      "description": "Back from Add feed returns to the article list without adding anything.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        }
+      ],
+      "given": "seed"
+    },
+    {
+      "id": "F20",
+      "screen": "ArticleWeb",
+      "feature": "reader",
+      "given": "seed",
+      "description": "Back from the article's web view returns to the reader.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_title"
+        }
+      ]
+    }
+  ]
+}
