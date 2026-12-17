@@ -17,7 +17,8 @@ import { looksLikeHtml } from './XmlDom';
 import { OpmlFeed, ParsedOpml, parseOpml, writeOpml } from './Opml';
 import { scheduleSync } from './SyncScheduler';
 import { sharedPreferences } from './Prefs';
-import { SettingsStore } from './SettingsStore';
+import { SettingsStore, SORT_OLDEST_FIRST } from './SettingsStore';
+import { matchesAny } from './Glob';
 
 const TAG = 'FeedStore';
 const DB_NAME = 'Feeder.db';
@@ -62,12 +63,17 @@ export class FeedStore {
           'summary TEXT DEFAULT \'\', image TEXT DEFAULT \'\', author TEXT DEFAULT \'\', ' +
           'datePublished INTEGER DEFAULT 0, dateModified INTEGER DEFAULT 0, tags TEXT DEFAULT \'\', ' +
           'attachments TEXT DEFAULT \'\', read INTEGER DEFAULT 0, bookmarked INTEGER DEFAULT 0, ' +
-          'hasFeedImage INTEGER DEFAULT 0)');
+          'hasFeedImage INTEGER DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_feed ON items(feedId)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_date ON items(datePublished)');
         // A database from an earlier build keeps its rows: add the per-feed option columns it lacks.
         await this.addFeedColumns(db);
         db.version = 2;
+      }
+      if (db.version < 3) {
+        // The blocklist marks an article hidden instead of deleting it, as the original does.
+        await this.addItemColumns(db);
+        db.version = 3;
       }
       this.store = db;
       // The reading settings live in the same preferences file as the blocklist; open them before the first page.
@@ -94,6 +100,15 @@ export class FeedStore {
       } catch (e) {
         // Already present in a database this build created.
       }
+    }
+  }
+
+  /** Adds the blocklist column an earlier database lacks; a column that is already there is left alone. */
+  private async addItemColumns(db: relationalStore.RdbStore): Promise<void> {
+    try {
+      await db.executeSql('ALTER TABLE items ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
+    } catch (e) {
+      // Already present in a database this build created.
     }
   }
 
@@ -176,15 +191,15 @@ export class FeedStore {
   }
 
   async unreadByFeed(feedId: string): Promise<number> {
-    return this.count('SELECT COUNT(*) FROM items WHERE read = 0 AND feedId = ?', [feedId]);
+    return this.count('SELECT COUNT(*) FROM items WHERE read = 0 AND blocked = 0 AND feedId = ?', [feedId]);
   }
 
   async unreadByTag(tag: string): Promise<number> {
-    return this.count('SELECT COUNT(*) FROM items WHERE read = 0 AND feedId IN (SELECT id FROM feeds WHERE tag = ?)', [tag]);
+    return this.count('SELECT COUNT(*) FROM items WHERE read = 0 AND blocked = 0 AND feedId IN (SELECT id FROM feeds WHERE tag = ?)', [tag]);
   }
 
   async unreadTotal(): Promise<number> {
-    return this.count('SELECT COUNT(*) FROM items WHERE read = 0', []);
+    return this.count('SELECT COUNT(*) FROM items WHERE read = 0 AND blocked = 0', []);
   }
 
   private async count(sql: string, args: relationalStore.ValueType[]): Promise<number> {
@@ -238,9 +253,12 @@ export class FeedStore {
     } else if (onlyRead && !onlyUnread) {
       where.push('read = 1');
     }
+    where.push('blocked = 0');
+    const order: string = SettingsStore.getInstance().get().sort === SORT_OLDEST_FIRST
+      ? ' ORDER BY datePublished ASC, id ASC'
+      : ' ORDER BY datePublished DESC, id ASC';
     const sql = 'SELECT ' + ITEM_COLUMNS + ' FROM items' +
-      (where.length > 0 ? ' WHERE ' + where.join(' AND ') : '') +
-      ' ORDER BY datePublished DESC, id ASC';
+      (where.length > 0 ? ' WHERE ' + where.join(' AND ') : '') + order;
     const rs = await this.db().querySql(sql, args);
     const out: FeedItem[] = [];
     try {
@@ -406,7 +424,24 @@ export class FeedStore {
         added++;
       }
     }
+    await this.pruneFeed(feed.id);
     return added;
+  }
+
+  /** Keeps only the newest items a feed may hold (the max-items setting), never dropping a saved article. */
+  private async pruneFeed(feedId: string): Promise<void> {
+    const max: number = SettingsStore.getInstance().get().maxItemCountPerFeed;
+    if (max <= 0) {
+      return;
+    }
+    try {
+      await this.db().executeSql(
+        'DELETE FROM items WHERE feedId = ? AND bookmarked = 0 AND id NOT IN ' +
+        '(SELECT id FROM items WHERE feedId = ? ORDER BY datePublished DESC LIMIT ?)',
+        [feedId, feedId, max]);
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'prune failed: %{public}s', JSON.stringify(e));
+    }
   }
 
   private async storeItem(feed: Feed, a: ParsedArticle): Promise<boolean> {
@@ -433,15 +468,17 @@ export class FeedStore {
       dateModified: a.dateModified,
       tags: JSON.stringify(a.tags),
       attachments: JSON.stringify(a.attachments),
-      hasFeedImage: a.hasFeedImage ? 1 : 0
+      hasFeedImage: a.hasFeedImage ? 1 : 0,
+      blocked: this.isBlocked(a.title, a.summary, a.url) ? 1 : 0
     };
     if (exists) {
       // Keep read and bookmarked as the user left them.
       await this.db().executeSql(
         'UPDATE items SET title = ?, url = ?, contentHtml = ?, contentText = ?, summary = ?, image = ?, ' +
-        'author = ?, dateModified = ?, tags = ?, attachments = ?, hasFeedImage = ? WHERE id = ?',
+        'author = ?, dateModified = ?, tags = ?, attachments = ?, hasFeedImage = ?, blocked = ? WHERE id = ?',
         [a.title, a.url, a.contentHtml, a.contentText, a.summary, a.image, a.author, a.dateModified,
-          JSON.stringify(a.tags), JSON.stringify(a.attachments), a.hasFeedImage ? 1 : 0, id]);
+          JSON.stringify(a.tags), JSON.stringify(a.attachments), a.hasFeedImage ? 1 : 0,
+          this.isBlocked(a.title, a.summary, a.url) ? 1 : 0, id]);
       return false;
     }
     values['read'] = 0;
@@ -478,7 +515,7 @@ export class FeedStore {
     return ok;
   }
 
-  // OPML
+  // Blocklist
 
   private loadBlocklist(): string[] {
     try {
@@ -488,6 +525,90 @@ export class FeedStore {
     } catch (e) {
       hilog.warn(0x0001, TAG, 'blocklist read failed: %{public}s', JSON.stringify(e));
       return [];
+    }
+  }
+
+  /** The blocklist patterns, sorted, as the Settings screen shows them. */
+  async blocklist(): Promise<string[]> {
+    return this.loadBlocklist().slice().sort();
+  }
+
+  /** Adds a blocklist pattern and re-applies the blocklist to every article. */
+  async addBlocklistRule(pattern: string): Promise<void> {
+    const trimmed: string = pattern.trim();
+    if (trimmed === '') {
+      return;
+    }
+    const merged: string[] = this.loadBlocklist();
+    if (merged.indexOf(trimmed) < 0) {
+      merged.push(trimmed);
+    }
+    await this.writeBlocklist(merged);
+    await this.applyBlocklist();
+  }
+
+  /** Removes a blocklist pattern and re-applies the blocklist to every article. */
+  async removeBlocklistRule(pattern: string): Promise<void> {
+    const kept: string[] = this.loadBlocklist().filter((p: string) => p !== pattern);
+    await this.writeBlocklist(kept);
+    await this.applyBlocklist();
+  }
+
+  private async writeBlocklist(patterns: string[]): Promise<void> {
+    try {
+      this.prefs().putSync(BLOCKLIST_KEY, JSON.stringify(patterns));
+      await this.prefs().flush();
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'blocklist save failed: %{public}s', JSON.stringify(e));
+    }
+  }
+
+  /** Whether an article is hidden by the blocklist: its title always, its summary and link when the settings say so. */
+  private isBlocked(title: string, summary: string, url: string): boolean {
+    const patterns: string[] = this.loadBlocklist();
+    if (patterns.length === 0) {
+      return false;
+    }
+    if (matchesAny(patterns, title)) {
+      return true;
+    }
+    const s = SettingsStore.getInstance().get();
+    if (s.blocklistApplyToSummaries && matchesAny(patterns, summary)) {
+      return true;
+    }
+    if (s.blocklistApplyToLinks && matchesAny(patterns, url)) {
+      return true;
+    }
+    return false;
+  }
+
+  /** Re-marks every article against the blocklist, as the original's BlocklistUpdateJob does. */
+  async applyBlocklist(): Promise<void> {
+    const patterns: string[] = this.loadBlocklist();
+    const s = SettingsStore.getInstance().get();
+    const rs = await this.db().querySql('SELECT id, title, summary, url FROM items');
+    const ids: string[] = [];
+    const blocked: number[] = [];
+    try {
+      while (rs.goToNextRow()) {
+        const title: string = rs.getString(rs.getColumnIndex('title'));
+        const summary: string = rs.getString(rs.getColumnIndex('summary'));
+        const url: string = rs.getString(rs.getColumnIndex('url'));
+        let hidden: boolean = patterns.length > 0 && matchesAny(patterns, title);
+        if (!hidden && patterns.length > 0 && s.blocklistApplyToSummaries && matchesAny(patterns, summary)) {
+          hidden = true;
+        }
+        if (!hidden && patterns.length > 0 && s.blocklistApplyToLinks && matchesAny(patterns, url)) {
+          hidden = true;
+        }
+        ids.push(rs.getString(rs.getColumnIndex('id')));
+        blocked.push(hidden ? 1 : 0);
+      }
+    } finally {
+      rs.close();
+    }
+    for (let i = 0; i < ids.length; i++) {
+      await this.db().executeSql('UPDATE items SET blocked = ? WHERE id = ?', [blocked[i], ids[i]]);
     }
   }
 
@@ -534,7 +655,7 @@ export class FeedStore {
         alternateId: f.alternateId, blockRules: f.blockRules, allowRules: f.allowRules
       });
     }
-    return writeOpml(opmlFeeds, [], this.loadBlocklist());
+    return writeOpml(opmlFeeds, SettingsStore.getInstance().opmlSettings(), this.loadBlocklist());
   }
 
   /** Writes the subscription list as OPML 1.1 to a file in the app's own storage and returns its path. */
@@ -569,6 +690,8 @@ export class FeedStore {
       await this.upsertFeed(feed);
     }
     await this.saveBlocklist(parsed.blocklist);
+    SettingsStore.getInstance().applyOpmlSettings(parsed.settings);
+    await this.applyBlocklist();
     hilog.info(0x0001, TAG, 'imported OPML with %{public}d feeds', parsed.feeds.length);
     return parsed.feeds.length;
   }

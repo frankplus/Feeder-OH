@@ -4,9 +4,9 @@ Port of **Feeder** 2.26.0 (spacecowboy/Feeder) to OpenHarmony, bundle `com.oniro
 The release the port is made from: git tag `2.26.0`, commit `ecaad4a`, F-Droid build
 `app-fdroid-release.apk`, package `com.nononsenseapps.feeder`.
 
-**Slices 1 (core reading), 2 (feeds & OPML) and 3 (saved & reading comfort) are built and verified.**
-`factory verify --device GS6EVCTU800927` last passed 2026-12-17 (nothing failed: 51/51 flows — 43 F-points and 8
-route walks, 20/20 unit tests, Q 0.930). Slices 4–5 are the next sessions'.
+**Slices 1 (core reading), 2 (feeds & OPML), 3 (saved & reading comfort) and 4 (settings) are built and
+verified.** `factory verify --device GS6EVCTU800927` last passed 2026-12-18 (nothing failed: 61/61 flows — 53
+F-points and 8 route walks, 30/30 unit tests). Slice 5 (notifications) is the next session's.
 
 ## Where things live
 - **Original checkout** (read-only, never change): `/home/francesco/Desktop/oniro/factory-apps/feeder/src/feeder`.
@@ -135,23 +135,61 @@ Later (out of the port for now): `feeder-sync`, `ai-summaries`, `local-translati
 - **Judge findings V10/V11/V12 fixed** (the "Text" section header, the TextSettings margins, the preview
   scroll/padding). **V9 (the search icon) stays** — asked Q3.
 
-## What the next session does (slice 4: appearance, sync-settings, sort-and-limits, blocklist)
-1. `factory scope brief --slice 4`, `factory spec guide`, `factory lessons`.
-2. **appearance**: theme (System/Day/Night/E Ink), dynamic colour and preferred dark theme. The port's
-   `theme/Theme.ets` is the factory's own; a theme override belongs there or in a new theme store that
-   `SettingsStore` feeds. Note the app's look (`look.json`) is the original's; changing the theme is a runtime
-   override, not a new look.
-3. **sync-settings**: check-for-updates frequency, on startup, only on Wi-Fi, only when charging — the port has
-   `SyncScheduler`; the settings feed it.
-4. **sort-and-limits**: sort order and max items per feed (`FeedStore.listItems` order; sync pruning).
-5. **blocklist**: filters + apply-to-summaries/links (the original's `Blocklist`, `PREF_BLOCKLIST*`). The OPML
-   writer/parser already carry the blocklist, so keep it in step.
-6. All four are groups on the **same `SettingsPage`** (`settings_list` already exists). The recorded state `s10`
-   shows the whole original Settings screen, so slice 4 closes the 17 "not found" elements `factory review`
-   lists there.
-7. Each feature needs an F-point naming it; add the `parts` the scope lists (`appearance` must name
-   `doc:README.md#features/material-design`). Verify with `--screens Settings` first, then the whole run.
-8. Commit (signed off `Signed-off-by: Francesco Pham <francesco.pham1@h-partners.com>`, no agent trailers).
+## What slice 4 built (all under `entry/src/main/ets/`, committed)
+- **Spec**: 53 F-points. Slice 4's: appearance F44–F46, sync-settings F47–F48, sort-and-limits F49–F50,
+  blocklist F51–F53. **F44 names the `appearance` part `doc:README.md#features/material-design`.**
+- **`model/ThemeMode.ets`** — `applyTheme(context, theme)`: maps the theme to the app colour mode
+  (`system`→not set, `day`/`e_ink`→light, `night`→dark) and calls `setColorMode`. **`EntryAbility` is now the
+  project's own** (`factory scaffold own`): on start it inits `SettingsStore` and applies the saved theme, unless
+  the walker's `factory_color_mode` want forces one (that wins); it also syncs on start when the setting says so.
+- **`model/Glob.ets`** — SQLite GLOB matching (`*`, `?`, `[...]`, `[^...]`), anchored, against the lower-cased
+  field, as the original's `BlocklistDao` does. Unit-tested in `ohosTest/ets/test/model/Glob.test.ets`.
+- **`model/SettingsStore.ets`** — the slice-4 keys under the original's `PREF_*`: `pref_theme`, `pref_dark_theme`,
+  `pref_dynamic_theme`, `pref_sort`, `pref_sync_on_resume`, `pref_sync_only_wifi`, `pref_sync_only_charging`,
+  `pref_sync_freq`, `pref_max_item_count_per_feed`, `pref_blocklist_apply_to_summaries`,
+  `pref_blocklist_apply_to_links`. `FeederSettings` grew the matching fields (`copy()` too). `opmlSettings()` /
+  `applyOpmlSettings()` write/read the settings into `<feeder:settings>` as the original's `getAllSettings` does.
+- **`model/FeedStore.ets`** — DB **v3**: `items.blocked` (added by `addItemColumns` for an existing DB).
+  `listItems` excludes blocked and orders by the sort setting; the unread counts exclude blocked. `storeItem`
+  computes `blocked`; `storeItems` prunes a feed to `maxItemCountPerFeed` (never a saved article). New public
+  `blocklist()`, `addBlocklistRule()`, `removeBlocklistRule()`, `applyBlocklist()`. `exportOpml` now writes the
+  settings; `importOpml` applies them and re-applies the blocklist.
+- **`model/SyncScheduler.ets`** — reads the settings: the repeat cycle from `syncFrequency` (clamped to 20 min,
+  the platform's floor), `networkType` from only-on-Wi-Fi, `isCharging` from only-when-charging, and no work at
+  all for "Manually". It logs "sync scheduled" whenever a work is present (so F13 holds) and only stops and
+  re-registers when the conditions changed. **`stopWork` rejects a minimal `WorkInfo` (401); pass the object
+  `obtainAllWorks()` returned.** A failed re-register leaves the old work in place.
+- **`screens/SettingsPage.ets`** — the original's order: Theme, Dynamic colors, Preferred dark theme (no section
+  header, as the original), **Block list** (Filters opens a `ContentDialog`; Apply to summaries / Apply to links),
+  **Text**, **Syncing** (Look for new articles…, Upon app start, Only on Wi-Fi, Only when charging, Max items per
+  feed), then the existing **Article list** (now with Sort first), **Reader** and **Image loading** groups. New
+  ids: `settings_theme(_value)`, `settings_dynamic_theme`, `settings_dark_theme(_value)`, `settings_filters`,
+  `settings_apply_summaries`, `settings_apply_links`, `settings_sync_freq(_value)`, `settings_sync_on_start`,
+  `settings_sync_wifi`, `settings_sync_charging`, `settings_max_items(_value)`, `settings_sort(_value)`. Pickers
+  are `theme_0..3`, `dark_theme_0..1`, `sync_freq_0..7`, `sort_0..1`, `max_items_0..4`; the filters dialog is
+  `filter_input`, `filter_add`, `filter_delete_<i>`.
+- **Strings**: 33 added to `resources/base/element/string.json`, verbatim from the original (`theme`,
+  `theme_day/night/e_ink/system`, `dynamic_theme_use`, `dark_theme_preference*`, `block_list`, `filters`,
+  `block_list_description`, `apply_blocklist_to_*`, `synchronization`, `check_for_updates`, `on_startup`,
+  `only_when_charging`, `max_feed_items`, `sort*`, the eight `sync_option_*`, `add_item`, `remove`,
+  `block_list_example`).
+- **Unit tests**: `Glob.test.ets` (8 cases) and two `Settings.test.ets` cases (slice-4 settings read back by a
+  fresh store; the OPML settings round trip). 30/30 pass.
+- **Judge V13** (the "Notify for new items" row) is slice 5's; asked Q5, default "left out until slice 5".
+
+## What the next session does (slice 5: notifications)
+1. `factory scope brief --slice 5`, `factory spec guide`, `factory lessons`.
+2. **notifications**: a notification when a feed has new articles, enabled per feed, with the notification
+   permission. The `Feed` entity already has `notify` (per-feed), the Edit-feed screen already offers it, and
+   the original's Settings has the "Notify for new items" row (V13) — that row, the permission prompt and the
+   per-feed toggles are slice 5's. `notifications` must name the part `doc:README.md#features/notification-support`.
+3. The row V13 wants goes **right after "Preferred dark theme"**, before the "Block list" header: a switch row
+   `settings_notify` with the hint "Permission must be granted before notifications can be enabled." under it.
+4. Ask for the notification permission where the original does (the recorded s10 is the permission prompt itself).
+   On OpenHarmony that is `notificationManager.requestEnableNotification` (or the `ohos.permission.NOTIFICATION_CONTROLLER`
+   route); check what the platform offers before building. The walker allows a system prompt.
+5. Verify with `--screens Settings` first, then the whole run. Commit signed off
+   `Signed-off-by: Francesco Pham <francesco.pham1@h-partners.com>`, no agent trailers.
 
 ## The look
 `factory look derive` → `.factory/look.json`: accent `#0B8043`; type.display 28, type.title 22, type.body 16,
@@ -267,6 +305,24 @@ so the judge has nothing to compare them with — they were judged only by the d
 - A plain `factory verify` ran the whole thing (43 flows + 8 route walks + 20 unit tests) in ~13 min here; the
   seed takes ~45 s and the build ~10 s.
 
+## Factory and device notes learned in slice 4
+- **`WorkScheduler.stopWork` rejects a minimal `WorkInfo` with 401** ("parameter verification failed"): pass the
+  object `obtainAllWorks()` returned. A `startWork` with an id that is already registered fails `9700005`. The
+  sync work is **persisted by the system across an app-data clear**, so a flow that clears the app still finds
+  it. Log "sync scheduled" whenever a work is present, before any stop/start, so F13 keeps passing.
+- **`setColorMode` on the application context** switches the whole app's light/dark mode at runtime (the theme
+  setting). The walker's `factory_color_mode` want must win over the saved theme, or the dark photos break.
+- **A `ContentDialog` re-renders its content and its buttons from the page's `@Local`s** while it is open (the
+  filters list, the Add button's enabled state) — the same as the delete-feed dialog F25 drives.
+- **The blocklist is a `blocked` column, not a JS filter**: filtering in `listItems` alone would leave the unread
+  counts wrong. The original marks items blocked (`BlocklistUpdateJob`) and excludes them everywhere.
+- **`Glob` is anchored** (SQLite `GLOB` matches the whole string), so a filter with no `*` matches only the exact
+  text: the F-points use `*journal*` / `*episode-2*`, not `journal`.
+- **The unit-test HAP's `SettingsStore` is a fresh instance** (`new SettingsStore()`), not the singleton; the
+  tests write and read back through it, and put the defaults back so later cases are unaffected.
+- A whole `factory verify` (61 flows + 8 route walks + 30 unit tests) took ~22 min here; `--screens Settings`
+  (17 flows) took ~14 min; `--only F13` ~45 s.
+
 ## Open items and decisions (with their reasons, for whoever comes next)
 - **Q2 (open, default applies)**: the original's own "Feeder News" first-run feed is **not** added — its live
   articles would break the fixed-data flows. Built on: no Feeder News.
@@ -278,6 +334,14 @@ so the judge has nothing to compare them with — they were judged only by the d
   `files/feeder-export.opml` in the app's own storage (the screen, that field and `opml_import` are what F27/F28
   drive — a system file picker cannot be replayed by the walker). Meanwhile: the URL field and the file in app
   storage stay.
+- **Q5 (asked in slice 4, default applies)**: judge **V13** wants the original's "Notify for new items" row after
+  "Preferred dark theme". That row is the notifications feature (slice 5), which the scope says to leave out.
+  Built on: the row stays out until slice 5.
+- **Left out of slice 4 (deliberately)**: the original's **preferred dark theme** (Black vs Dark) and **Dynamic
+  colors** are stored and shown, but OpenHarmony has no Material You and no black-vs-dark palette, so neither
+  repaints the app — the theme (System/Day/Night/E Ink) is the one that changes the look. The original's
+  **Battery optimization** and **Device sync** rows (in its Syncing group) are out: battery optimization is an
+  Android intent, and Device sync is the out-of-port Feeder Sync. The original's TTS and OpenAI groups stay out.
 - **Left out of slice 2 (deliberately)**: no per-feed option is a stub — Edit feed offers fetch images, notify,
   extra unique IDs, open-with and the block/allow rules. `fullTextByDefault` and `imageUrl` are not in the port's
   `Feed` at all (full text is out of the port, and the image URL is the original's icon feature); OPML reading
@@ -292,12 +356,14 @@ so the judge has nothing to compare them with — they were judged only by the d
   at every width; the original shows it only on a >=600dp screen (F40 needs it, so it is there). The
   home-screen widget, read-aloud, translation, OpenAI and Feeder Sync stay out (their slices).
 - **Settings and its recorded state**: `s10` is the original's *whole* Settings screen (theme, dynamic colour,
-  dark theme, notifications, block list, text, sync, article list, reader, image loading, TTS, OpenAI). The port's
-  slice-3 screen shows only the text/article-list/reader/image-loading groups, so `factory review` lists ~17
-  original elements not found here — slice 4 closes them. `s10` stays in the Settings `source.states` (it is the
-  original's Settings screen).
-- **Open judge finding that should stay** (asked, Q3): V9, the search icon; **non-blocking check finding**: the
-  kit AppBar's leading buttons (`open_drawer`, `nav_back`) show no accessibility text the layout tree can see
-  (labels 0.56) — the kit sets `accessibilityText`, so it is the platform's/kit's part, not a screen's.
+  dark theme, notifications, block list, text, sync, article list, reader, image loading, TTS, OpenAI). Slice 4
+  added the theme/dynamic/dark, block list and syncing groups, so the port now matches s10 except the
+  "Notify for new items" row (V13, slice 5). `s10` stays in the Settings `source.states`.
+- **Open judge finding that should stay** (asked, Q3): V9, the search icon; (asked, Q5): V13, the notifications
+  row. **Non-blocking check finding**: the kit AppBar's leading buttons (`open_drawer`, `nav_back`) show no
+  accessibility text the layout tree can see (labels 0.43) — the kit sets `accessibilityText`, so it is the
+  platform's/kit's part, not a screen's.
 - **Not fixed here**: the ArticleWeb page is the article's own page, so its colours are the page's, not the
-  app's (force-dark helps but a page that paints white stays white in the bar's dark mode).
+  app's (force-dark helps but a page that paints white stays white in the bar's dark mode). A check finding on
+  TextSettings (`#text_scale` shows "1.000000" at 1.2:1) is slice 3's screen; the judge accepted it, so it was
+  left alone.

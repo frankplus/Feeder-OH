@@ -683,6 +683,138 @@
     {
       "name": "text_preview_thai",
       "value": "มนุษย์ทุกคนเกิดมาอิสระและเท่าเทียมกันในศักดิ์ศรีและสิทธิ"
+    },
+    {
+      "name": "theme",
+      "value": "Theme"
+    },
+    {
+      "name": "theme_system",
+      "value": "System"
+    },
+    {
+      "name": "theme_day",
+      "value": "Day"
+    },
+    {
+      "name": "theme_night",
+      "value": "Night"
+    },
+    {
+      "name": "theme_e_ink",
+      "value": "E Ink"
+    },
+    {
+      "name": "dynamic_theme_use",
+      "value": "Dynamic colors"
+    },
+    {
+      "name": "dark_theme_preference",
+      "value": "Preferred dark theme"
+    },
+    {
+      "name": "dark_theme_preference_black",
+      "value": "Black"
+    },
+    {
+      "name": "dark_theme_preference_dark",
+      "value": "Dark"
+    },
+    {
+      "name": "block_list",
+      "value": "Block list"
+    },
+    {
+      "name": "filters",
+      "value": "Filters"
+    },
+    {
+      "name": "block_list_description",
+      "value": "Hides articles with titles containing any of these filters. Example filters:"
+    },
+    {
+      "name": "apply_blocklist_to_summaries",
+      "value": "Apply to summaries"
+    },
+    {
+      "name": "apply_blocklist_to_links",
+      "value": "Apply to links"
+    },
+    {
+      "name": "synchronization",
+      "value": "Syncing"
+    },
+    {
+      "name": "check_for_updates",
+      "value": "Look for new articles…"
+    },
+    {
+      "name": "on_startup",
+      "value": "Upon app start"
+    },
+    {
+      "name": "only_when_charging",
+      "value": "Only when charging"
+    },
+    {
+      "name": "max_feed_items",
+      "value": "Max items per feed"
+    },
+    {
+      "name": "sort",
+      "value": "Sort by"
+    },
+    {
+      "name": "sort_newest_first",
+      "value": "Newest first"
+    },
+    {
+      "name": "sort_oldest_first",
+      "value": "Oldest first"
+    },
+    {
+      "name": "sync_option_manually",
+      "value": "Manually"
+    },
+    {
+      "name": "sync_option_every_15min",
+      "value": "Every 15 minutes"
+    },
+    {
+      "name": "sync_option_every_30min",
+      "value": "Every 30 minutes"
+    },
+    {
+      "name": "sync_option_every_hour",
+      "value": "Every hour"
+    },
+    {
+      "name": "sync_option_every_3_hours",
+      "value": "Every 3 hours"
+    },
+    {
+      "name": "sync_option_every_6_hours",
+      "value": "Every 6 hours"
+    },
+    {
+      "name": "sync_option_every_12_hours",
+      "value": "Every 12 hours"
+    },
+    {
+      "name": "sync_option_every_day",
+      "value": "Every day"
+    },
+    {
+      "name": "add_item",
+      "value": "Add item"
+    },
+    {
+      "name": "remove",
+      "value": "Remove"
+    },
+    {
+      "name": "block_list_example",
+      "value": "feeder feed?r fe*er"
     }
   ]
 }

@@ -1870,6 +1870,436 @@
           "expect": "id=page_Settings"
         }
       ]
+    },
+    {
+      "id": "F44",
+      "screen": "Settings",
+      "feature": "appearance",
+      "parts": [
+        "doc:README.md#features/material-design"
+      ],
+      "description": "The theme is chosen and saved: Night is still chosen when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_theme"
+        },
+        {
+          "action": "wait",
+          "selector": "id=theme_2"
+        },
+        {
+          "action": "click",
+          "selector": "id=theme_2"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_theme_value,text*=Night"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_theme_value,text*=Night"
+        }
+      ]
+    },
+    {
+      "id": "F45",
+      "screen": "Settings",
+      "feature": "appearance",
+      "description": "The preferred dark theme is chosen and saved: Dark is still chosen when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_dark_theme"
+        },
+        {
+          "action": "wait",
+          "selector": "id=dark_theme_1"
+        },
+        {
+          "action": "click",
+          "selector": "id=dark_theme_1"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_dark_theme_value,text*=Dark"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_dark_theme_value,text*=Dark"
+        }
+      ]
+    },
+    {
+      "id": "F46",
+      "screen": "Settings",
+      "feature": "appearance",
+      "description": "Dynamic colours can be turned off and the choice is saved.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_dynamic_theme"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_dynamic_theme,checked=false"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_dynamic_theme,checked=false"
+        }
+      ]
+    },
+    {
+      "id": "F47",
+      "screen": "Settings",
+      "feature": "sync-settings",
+      "description": "How often to look for new articles is chosen and saved: Every 12 hours is still chosen when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_sync_freq"
+        },
+        {
+          "action": "wait",
+          "selector": "id=sync_freq_6"
+        },
+        {
+          "action": "click",
+          "selector": "id=sync_freq_6"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_freq_value,text*=Every 12 hours"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_freq_value,text*=Every 12 hours"
+        }
+      ]
+    },
+    {
+      "id": "F48",
+      "screen": "Settings",
+      "feature": "sync-settings",
+      "description": "When sync runs is chosen and saved: upon app start, only on Wi-Fi and only when charging are still on when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_sync_on_start"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_sync_wifi"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_sync_charging"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_charging,checked=true"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_on_start,checked=true"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_wifi,checked=true"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sync_charging,checked=true"
+        }
+      ]
+    },
+    {
+      "id": "F49",
+      "screen": "Settings",
+      "feature": "sort-and-limits",
+      "given": "seed",
+      "description": "The sort order is chosen and applied: with Oldest first the article list starts with the oldest article.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_sort"
+        },
+        {
+          "action": "wait",
+          "selector": "id=sort_1"
+        },
+        {
+          "action": "click",
+          "selector": "id=sort_1"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_sort_value,text*=Oldest first"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_title_0,text*=Correction"
+        }
+      ]
+    },
+    {
+      "id": "F50",
+      "screen": "Settings",
+      "feature": "sort-and-limits",
+      "description": "How many items a feed keeps is chosen and saved: 500 is still chosen when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_max_items"
+        },
+        {
+          "action": "wait",
+          "selector": "id=max_items_3"
+        },
+        {
+          "action": "click",
+          "selector": "id=max_items_3"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_max_items_value,text=500"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_max_items_value,text=500"
+        }
+      ]
+    },
+    {
+      "id": "F51",
+      "screen": "Settings",
+      "feature": "blocklist",
+      "description": "A blocklist filter is added and shown, and can be removed again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_filters"
+        },
+        {
+          "action": "wait",
+          "selector": "id=filter_input"
+        },
+        {
+          "action": "inputText",
+          "selector": "id=filter_input",
+          "text": "correction"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_add"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=correction"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_delete_0"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=correction",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F52",
+      "screen": "Settings",
+      "feature": "blocklist",
+      "given": "seed",
+      "description": "An article whose title matches a filter is hidden: the article list starts with the next article.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_filters"
+        },
+        {
+          "action": "wait",
+          "selector": "id=filter_input"
+        },
+        {
+          "action": "inputText",
+          "selector": "id=filter_input",
+          "text": "*journal*"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_add"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=journal"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_Settings"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_title_0,text*=OpenHarmony"
+        }
+      ]
+    },
+    {
+      "id": "F53",
+      "screen": "Settings",
+      "feature": "blocklist",
+      "given": "seed",
+      "description": "With Apply to links on, an article whose link matches a filter is hidden, and the choice is saved.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_apply_links"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_apply_links,checked=true"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_filters"
+        },
+        {
+          "action": "wait",
+          "selector": "id=filter_input"
+        },
+        {
+          "action": "inputText",
+          "selector": "id=filter_input",
+          "text": "*episode-2*"
+        },
+        {
+          "action": "click",
+          "selector": "id=filter_add"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=episode-2"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_Settings"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "click",
+          "selector": "id=drawer_tag_2"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_title_0,text*=Episode 1"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Episode 2",
+          "gone": true
+        }
+      ]
     }
   ]
 }

@@ -6,6 +6,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { KeyboardAvoidMode, window } from '@kit.ArkUI';
 import { FeedStore } from '../model/FeedStore';
+import { SettingsStore } from '../model/SettingsStore';
+import { applyTheme } from '../model/ThemeMode';
 
 const DOMAIN = 0x0000;
 const TAG = 'EntryAbility';
@@ -13,23 +15,22 @@ const TAG = 'EntryAbility';
 export default class EntryAbility extends UIAbility {
   private applyColorMode(want: Want): void {
     const asked = want.parameters?.['factory_color_mode'];
-    let mode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
-    if (asked === 'dark') {
-      mode = ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
-    } else if (asked === 'light') {
-      mode = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
-    }
-    try {
-      this.context.getApplicationContext().setColorMode(mode);
-    } catch (err) {
-      hilog.error(DOMAIN, TAG, 'setColorMode failed: %{public}s', JSON.stringify(err));
-    }
-    if (asked === 'dark') {
-      this.forced = 'dark';
-    } else if (asked === 'light') {
-      this.forced = 'light';
-    } else if (this.forced !== '') {
-      this.forced = 'auto';
+    if (asked === 'dark' || asked === 'light') {
+      // The factory's walker forces a mode to photograph every page in both; it wins over the app's own theme.
+      const mode: ConfigurationConstant.ColorMode = asked === 'dark'
+        ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK
+        : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
+      try {
+        this.context.getApplicationContext().setColorMode(mode);
+      } catch (err) {
+        hilog.error(DOMAIN, TAG, 'setColorMode failed: %{public}s', JSON.stringify(err));
+      }
+      this.forced = asked === 'dark' ? 'dark' : 'light';
+    } else {
+      // No forced mode: follow the theme the user chose in the settings.
+      const theme: string = SettingsStore.getInstance().get().theme;
+      applyTheme(this.context, theme);
+      this.forced = theme === 'night' ? 'dark' : (theme === 'day' || theme === 'e_ink' ? 'light' : '');
     }
     this.applyBarColor();
   }
@@ -56,10 +57,26 @@ export default class EntryAbility extends UIAbility {
     } catch (err) {
       hilog.error(DOMAIN, TAG, 'FeedStore.init failed: %{public}s', JSON.stringify(err));
     }
+    // "Upon app start": refresh every feed once the app is up, as the original's syncOnResume does.
+    try {
+      if (SettingsStore.getInstance().get().syncOnResume) {
+        FeedStore.getInstance().syncAll().catch((err: Object) => {
+          hilog.warn(DOMAIN, TAG, 'sync on start failed: %{public}s', JSON.stringify(err));
+        });
+      }
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, 'sync on start failed: %{public}s', JSON.stringify(err));
+    }
   }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.systemDark = this.context.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+    // The settings are read before the first page so the app opens in the theme the user chose.
+    try {
+      SettingsStore.getInstance().init(this.context);
+    } catch (err) {
+      hilog.error(DOMAIN, TAG, 'SettingsStore.init failed: %{public}s', JSON.stringify(err));
+    }
     this.applyColorMode(want);
     // A launch may name the screen to open ('factory_start_on'); the navigation host reads it once.
     const startOn = want.parameters?.['factory_start_on'];

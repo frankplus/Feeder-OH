@@ -35,6 +35,12 @@
       "by": "agent",
       "why": "the app adds two screens (Settings, Text settings) to the navigation host; scaffold keeps the file as the project's own",
       "at": "2026-12-17T21:02:01.472Z"
+    },
+    {
+      "file": "entry/src/main/ets/entryability/EntryAbility.ets",
+      "by": "agent",
+      "why": "the app's own theme (PREF_THEME) must be applied at startup and on change, which the generator's factory_color_mode-only ability cannot give",
+      "at": "2026-12-17T22:33:55.449Z"
     }
   ]
 }
