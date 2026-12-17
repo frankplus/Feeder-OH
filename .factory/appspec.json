@@ -109,6 +109,37 @@
         "component": "com.nononsenseapps.feeder.ui.MainActivity",
         "states": []
       }
+    },
+    {
+      "name": "Settings",
+      "title": "Settings",
+      "purpose": "The reading settings: the article list, the reader and image loading, each option saved as it is changed.",
+      "mustShow": [
+        "id=settings_list"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": [
+          "s10"
+        ]
+      }
+    },
+    {
+      "name": "TextSettings",
+      "title": "Text settings",
+      "purpose": "The article text: the font, the text scale and a preview with bold and italic.",
+      "mustShow": [
+        "id=text_font_row",
+        "id=text_scale"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": [
+          "s22",
+          "s33",
+          "s34"
+        ]
+      }
     }
   ],
   "routes": [
@@ -167,6 +198,22 @@
           "selector": "id=open_menu"
         }
       ]
+    },
+    {
+      "from": "FeedList",
+      "to": "Settings",
+      "trigger": "id=menu_settings",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        }
+      ]
+    },
+    {
+      "from": "Settings",
+      "to": "TextSettings",
+      "trigger": "id=settings_text_settings"
     }
   ],
   "entities": [
@@ -1467,6 +1514,360 @@
         {
           "action": "wait",
           "selector": "id=menu_export_opml"
+        }
+      ]
+    },
+    {
+      "id": "F32",
+      "screen": "Reader",
+      "feature": "bookmarks",
+      "given": "seed",
+      "description": "Saving an article from the reader marks it saved: its Save article chip turns to Saved.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=reader_save"
+        },
+        {
+          "action": "click",
+          "selector": "id=reader_save"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Saved"
+        }
+      ]
+    },
+    {
+      "id": "F33",
+      "screen": "FeedList",
+      "feature": "bookmarks",
+      "given": "seed",
+      "description": "The drawer offers Saved articles; opening it lists an article saved from the reader.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_row_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=article_row_0",
+          "expect": "id=reader_save"
+        },
+        {
+          "action": "click",
+          "selector": "id=reader_save"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "click",
+          "selector": "id=drawer_saved"
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_row_0"
+        }
+      ]
+    },
+    {
+      "id": "F34",
+      "screen": "Settings",
+      "feature": "list-display",
+      "description": "The article list options are all here: the card style, the max lines, titles only, thumbnails, reading time, mark read on scroll, the floating button and paging.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=settings_feed_item_style"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_max_lines"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_show_only_title"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_show_thumbnails"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_show_reading_time"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_mark_as_read_on_scroll"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_show_fab"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_paging_mode"
+        }
+      ]
+    },
+    {
+      "id": "F35",
+      "screen": "Settings",
+      "given": "seed",
+      "feature": "list-display",
+      "description": "A display option is saved: Show only title is still on when the settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_show_only_title"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_show_only_title,checked=true"
+        }
+      ]
+    },
+    {
+      "id": "F36",
+      "screen": "FeedList",
+      "feature": "list-display",
+      "given": "seed",
+      "description": "With thumbnails turned off the cards show no image.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=article_image_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_show_thumbnails"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list",
+          "waitMs": 800
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_image_0",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F37",
+      "screen": "TextSettings",
+      "feature": "text-settings",
+      "description": "The text settings show the font, the text scale and a preview with bold and italic.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=text_font_row"
+        },
+        {
+          "action": "wait",
+          "selector": "id=text_scale"
+        },
+        {
+          "action": "wait",
+          "selector": "id=text_preview"
+        },
+        {
+          "action": "wait",
+          "selector": "id=text_bold"
+        },
+        {
+          "action": "wait",
+          "selector": "id=text_italic"
+        }
+      ]
+    },
+    {
+      "id": "F38",
+      "screen": "TextSettings",
+      "feature": "text-settings",
+      "description": "The font chosen is saved: it is still chosen when the text settings are opened again.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=text_font_row"
+        },
+        {
+          "action": "wait",
+          "selector": "id=text_font_1"
+        },
+        {
+          "action": "click",
+          "selector": "id=text_font_1"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=System default"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_Settings"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_text_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=System default"
+        }
+      ]
+    },
+    {
+      "id": "F39",
+      "screen": "Settings",
+      "given": "seed",
+      "feature": "text-settings",
+      "description": "Article text can be justified, and the choice is saved.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_justify_text"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_justify_text,checked=true"
+        }
+      ]
+    },
+    {
+      "id": "F40",
+      "screen": "Settings",
+      "feature": "reader-options",
+      "description": "The reader options are here: what articles open with, what links open with, the audio player and the adjacent article.",
+      "steps": [
+        {
+          "action": "wait",
+          "selector": "id=settings_item_opener"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_link_opener"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_audio_player"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_open_adjacent"
+        }
+      ]
+    },
+    {
+      "id": "F41",
+      "screen": "Settings",
+      "given": "seed",
+      "feature": "reader-options",
+      "description": "The option chosen for what articles open with is saved.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_item_opener"
+        },
+        {
+          "action": "wait",
+          "selector": "id=item_opener_2"
+        },
+        {
+          "action": "click",
+          "selector": "id=item_opener_2"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_item_opener_value,text*=Default browser"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "wait",
+          "selector": "id=settings_item_opener_value,text*=Default browser"
+        }
+      ]
+    },
+    {
+      "id": "F42",
+      "screen": "Settings",
+      "given": "seed",
+      "feature": "reader-options",
+      "description": "Back from Settings returns to the article list.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        }
+      ]
+    },
+    {
+      "id": "F43",
+      "screen": "TextSettings",
+      "feature": "text-settings",
+      "description": "Back from the text settings returns to the settings screen.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_Settings"
         }
       ]
     }

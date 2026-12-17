@@ -463,6 +463,226 @@
     {
       "name": "close_menu",
       "value": "Close menu"
+    },
+    {
+      "name": "title_Settings",
+      "value": "Settings"
+    },
+    {
+      "name": "title_TextSettings",
+      "value": "Text settings"
+    },
+    {
+      "name": "saved_articles",
+      "value": "Saved articles"
+    },
+    {
+      "name": "article_list_settings",
+      "value": "Article list"
+    },
+    {
+      "name": "reader_settings",
+      "value": "Reader"
+    },
+    {
+      "name": "image_loading",
+      "value": "Image loading"
+    },
+    {
+      "name": "text_settings",
+      "value": "Text settings"
+    },
+    {
+      "name": "text_section",
+      "value": "Text"
+    },
+    {
+      "name": "feed_item_style",
+      "value": "Article style"
+    },
+    {
+      "name": "feed_item_style_card",
+      "value": "Card"
+    },
+    {
+      "name": "feed_item_style_compact_card",
+      "value": "Compact Card"
+    },
+    {
+      "name": "feed_item_style_compact",
+      "value": "Compact"
+    },
+    {
+      "name": "feed_item_style_super_compact",
+      "value": "Super compact"
+    },
+    {
+      "name": "max_lines",
+      "value": "Max lines"
+    },
+    {
+      "name": "show_only_title",
+      "value": "Show only title"
+    },
+    {
+      "name": "show_thumbnails",
+      "value": "Show thumbnails"
+    },
+    {
+      "name": "show_reading_time",
+      "value": "Show estimated reading time"
+    },
+    {
+      "name": "mark_as_read_on_scroll",
+      "value": "Mark as read on scroll"
+    },
+    {
+      "name": "show_fab",
+      "value": "Show floating action button"
+    },
+    {
+      "name": "swipe_to_mark_as_read",
+      "value": "Swipe to mark as read"
+    },
+    {
+      "name": "disabled",
+      "value": "Disabled"
+    },
+    {
+      "name": "only_from_end",
+      "value": "Only from end"
+    },
+    {
+      "name": "from_anywhere",
+      "value": "From anywhere"
+    },
+    {
+      "name": "show_title_unread_count",
+      "value": "Show unread article count in title"
+    },
+    {
+      "name": "pref_paging_mode_title",
+      "value": "Paging Mode"
+    },
+    {
+      "name": "pref_paging_mode_description",
+      "value": "Navigate articles by \"turning pages\" instead of continuous scrolling. Optimized for e-ink devices."
+    },
+    {
+      "name": "open_links_with",
+      "value": "Open links with"
+    },
+    {
+      "name": "use_in_app_audio_player",
+      "value": "Play audio links with built-in player"
+    },
+    {
+      "name": "use_in_app_audio_player_description",
+      "value": "When disabled, audio links open with your default app instead"
+    },
+    {
+      "name": "open_browser_in_split_screen",
+      "value": "Open browser in split screen"
+    },
+    {
+      "name": "justify_article_text",
+      "value": "Justify article text"
+    },
+    {
+      "name": "justify_article_text_description",
+      "value": "Align article paragraphs with both the left and right edges"
+    },
+    {
+      "name": "only_on_wifi",
+      "value": "Only on Wi-Fi"
+    },
+    {
+      "name": "font",
+      "value": "Font"
+    },
+    {
+      "name": "text_scale",
+      "value": "Text scale"
+    },
+    {
+      "name": "text_preview",
+      "value": "Text preview"
+    },
+    {
+      "name": "system_default",
+      "value": "System default"
+    },
+    {
+      "name": "font_roboto",
+      "value": "Roboto"
+    },
+    {
+      "name": "bold",
+      "value": "Bold"
+    },
+    {
+      "name": "italic",
+      "value": "Italic"
+    },
+    {
+      "name": "play_audio",
+      "value": "Play audio"
+    },
+    {
+      "name": "pause_audio",
+      "value": "Pause audio"
+    },
+    {
+      "name": "previous_article",
+      "value": "Previous article"
+    },
+    {
+      "name": "next_article",
+      "value": "Next article"
+    },
+    {
+      "name": "permission_reason_network_info",
+      "value": "To load images only on Wi-Fi"
+    },
+    {
+      "name": "text_preview_latin",
+      "value": "The quick brown fox jumps over the lazy dog."
+    },
+    {
+      "name": "text_preview_greek",
+      "value": "Η γρήγορη καφέ αλεπού πηδάει πάνω από τον τεμπέλη σκύλο"
+    },
+    {
+      "name": "text_preview_cyrillic",
+      "value": "В чащах юга жил-был цитрус... да, но фальшивый экземпляр!"
+    },
+    {
+      "name": "text_preview_arabic",
+      "value": "كل إنسان يولد حراً ومتساوياً في الكرامة والحقوق"
+    },
+    {
+      "name": "text_preview_hebrew",
+      "value": "כל בני האדם נולדו חופשיים ושווים בכבודם ובזכויותיה"
+    },
+    {
+      "name": "text_preview_hindi",
+      "value": "सभी मनुष्य स्वतंत्र और समान अधिकारों के साथ जन्म लेते"
+    },
+    {
+      "name": "text_preview_chinese",
+      "value": "人人生而自由"
+    },
+    {
+      "name": "text_preview_japanese",
+      "value": "日本語の漢字ひらがなカタカナ"
+    },
+    {
+      "name": "text_preview_korean",
+      "value": "모든 인간은 태어날 때부터 자유롭고 평등하다"
+    },
+    {
+      "name": "text_preview_thai",
+      "value": "มนุษย์ทุกคนเกิดมาอิสระและเท่าเทียมกันในศักดิ์ศรีและสิทธิ"
     }
   ]
 }

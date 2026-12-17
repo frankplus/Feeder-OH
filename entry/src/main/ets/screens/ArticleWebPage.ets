@@ -24,8 +24,16 @@ export struct ArticleWebPage {
   private controller: webview.WebviewController = new webview.WebviewController();
   private store: FeedStore = FeedStore.getInstance();
 
-  /** Read the article and take its own page's address. Called on the NavDestination's ready and shown. */
+  /** Read the article and take its own page's address. A parameter that is already a web address (the reader's
+   *  "open links with" opens one) is loaded as it is. Called on the NavDestination's ready and shown. */
   private async load(): Promise<void> {
+    if (this.itemId.startsWith('http://') || this.itemId.startsWith('https://')) {
+      if (this.url !== this.itemId) {
+        this.failed = false;
+        this.url = this.itemId;
+      }
+      return;
+    }
     try {
       const item: FeedItem | null = await this.store.getItem(this.itemId);
       const next = item === null ? '' : item.url;

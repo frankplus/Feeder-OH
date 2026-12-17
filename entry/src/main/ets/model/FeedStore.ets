@@ -16,10 +16,11 @@ import { httpGet } from './Http';
 import { looksLikeHtml } from './XmlDom';
 import { OpmlFeed, ParsedOpml, parseOpml, writeOpml } from './Opml';
 import { scheduleSync } from './SyncScheduler';
+import { sharedPreferences } from './Prefs';
+import { SettingsStore } from './SettingsStore';
 
 const TAG = 'FeedStore';
 const DB_NAME = 'Feeder.db';
-const SETTINGS_NAME = 'feeder_settings';
 const BLOCKLIST_KEY = 'blocklist';
 const EXPORT_FILE = 'feeder-export.opml';
 
@@ -69,6 +70,8 @@ export class FeedStore {
         db.version = 2;
       }
       this.store = db;
+      // The reading settings live in the same preferences file as the blocklist; open them before the first page.
+      SettingsStore.getInstance().init(context);
       scheduleSync();
     } catch (e) {
       hilog.error(0x0001, TAG, 'open failed: %{public}s', JSON.stringify(e));
@@ -111,7 +114,7 @@ export class FeedStore {
   /** The one preferences file this store keeps (the imported blocklist), opened once and shared. */
   private prefs(): preferences.Preferences {
     if (this.settings === null) {
-      this.settings = preferences.getPreferencesSync(this.ctx(), { name: SETTINGS_NAME });
+      this.settings = sharedPreferences(this.ctx());
     }
     return this.settings;
   }
@@ -217,7 +220,7 @@ export class FeedStore {
     return it;
   }
 
-  async listItems(feedId: string, tag: string, onlyUnread: boolean, onlyRead: boolean): Promise<FeedItem[]> {
+  async listItems(feedId: string, tag: string, onlyUnread: boolean, onlyRead: boolean, onlySaved: boolean): Promise<FeedItem[]> {
     const where: string[] = [];
     const args: relationalStore.ValueType[] = [];
     if (feedId !== '') {
@@ -226,6 +229,9 @@ export class FeedStore {
     } else if (tag !== '') {
       where.push('feedId IN (SELECT id FROM feeds WHERE tag = ?)');
       args.push(tag);
+    }
+    if (onlySaved) {
+      where.push('bookmarked = 1');
     }
     if (onlyUnread && !onlyRead) {
       where.push('read = 0');
@@ -277,6 +283,21 @@ export class FeedStore {
     } else {
       await this.db().executeSql('UPDATE items SET read = 1');
     }
+  }
+
+  /** Saves an article for later, or stops saving it. A sync keeps the flag either way. */
+  async setBookmarked(id: string, bookmarked: boolean): Promise<void> {
+    await this.db().executeSql('UPDATE items SET bookmarked = ? WHERE id = ?', [bookmarked ? 1 : 0, id]);
+  }
+
+  /** The saved articles, newest first: the drawer's Saved articles screen. */
+  async listSavedItems(): Promise<FeedItem[]> {
+    return this.listItems('', '', false, false, true);
+  }
+
+  /** How many articles are saved. */
+  async savedCount(): Promise<number> {
+    return this.count('SELECT COUNT(*) FROM items WHERE bookmarked = 1', []);
   }
 
   // Fetching and parsing

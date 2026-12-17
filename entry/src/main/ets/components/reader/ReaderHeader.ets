@@ -1,7 +1,8 @@
 // The reader's native header, above the HTML body: the article title, the feed it is from, the author and date,
-// the Mark as unread button and the estimated reading time. It is fixed; only the body below it scrolls (in the
-// Web view). Elements the spec names keep their ids: article_title, article_byline, reading_time, mark_unread.
-// Each value's Text keeps a min height so it stays in the layout dump while it is still empty.
+// the Save article chip, the Mark as unread chip and the estimated reading time. It is fixed; only the body below
+// it scrolls (in the Web view). Elements the spec names keep their ids: article_title, article_byline,
+// reading_time, reader_save, mark_unread. Each value's Text keeps a min height so it stays in the layout dump
+// while it is still empty.
 import { AppColors, Size, Space, Type } from '../../theme/Theme';
 import { Icons } from '../../kit/Kit';
 import { ReaderChip } from './ReaderChip';
@@ -12,6 +13,10 @@ export struct ReaderHeader {
   @Param feedName: string = '';
   @Param byline: ResourceStr = '';
   @Param readingTime: ResourceStr = '';
+  @Param saved: boolean = false;
+  @Param unread: boolean = false;
+  @Event onToggleSave: () => void = () => {
+  };
   @Event onMarkUnread: () => void = () => {
   };
 
@@ -38,13 +43,24 @@ export struct ReaderHeader {
         .constraintSize({ minHeight: 24 })
       Row({ space: Space.s }) {
         ReaderChip({
-          label: $r('app.string.mark_as_unread'),
-          symbol: Icons.hidden,
-          eid: 'mark_unread',
+          label: this.saved ? $r('app.string.saved_adjective') : $r('app.string.save_article'),
+          symbol: this.saved ? Icons.bookmarkFilled : Icons.bookmark,
+          selected: this.saved,
+          eid: 'reader_save',
           onTap: () => {
-            this.onMarkUnread();
+            this.onToggleSave();
           }
         })
+        if (!this.unread) {
+          ReaderChip({
+            label: $r('app.string.mark_as_unread'),
+            symbol: Icons.hidden,
+            eid: 'mark_unread',
+            onTap: () => {
+              this.onMarkUnread();
+            }
+          })
+        }
       }
       .width('100%')
       Row({ space: Space.xs }) {
