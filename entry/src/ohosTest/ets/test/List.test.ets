@@ -2,9 +2,11 @@
 import AbilitySuite from './Ability.test';
 import IndexSuite from './Index.test';
 import model_FeedParserSuite from './model/FeedParser.test';
+import model_OpmlSuite from './model/Opml.test';
 
 export default function testsuite() {
   AbilitySuite();
   IndexSuite();
   model_FeedParserSuite();
+  model_OpmlSuite();
 }

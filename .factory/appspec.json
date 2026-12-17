@@ -82,6 +82,33 @@
         "component": "com.nononsenseapps.feeder.ui.MainActivity",
         "states": []
       }
+    },
+    {
+      "name": "EditFeed",
+      "title": "Edit feed",
+      "param": "feed id (string)",
+      "purpose": "One feed: its URL, the Title and Tag it is saved under, and its own options - fetch images, notify for new items, extra unique IDs, what its articles open with, and its block and allow rules. OK saves the feed and its options; a URL that is not a URL is refused, and Back leaves without saving.",
+      "mustShow": [
+        "id=feed_url_input",
+        "id=edit_feed_ok"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": []
+      }
+    },
+    {
+      "name": "OpmlImport",
+      "title": "Import feeds from OPML",
+      "purpose": "Imports a subscription list in OPML: a field for the OPML file's URL, an Import action, and what the file holds - 'Import N feeds with M tags?' and the feeds' titles and URLs - with OK to add them and Cancel to go back. A file that is not OPML, or one that cannot be read, says so instead.",
+      "mustShow": [
+        "id=opml_url_input",
+        "id=opml_import"
+      ],
+      "source": {
+        "component": "com.nononsenseapps.feeder.ui.MainActivity",
+        "states": []
+      }
     }
   ],
   "routes": [
@@ -112,6 +139,34 @@
       "to": "ArticleWeb",
       "trigger": "id=open_web_view",
       "given": "seed"
+    },
+    {
+      "from": "FeedList",
+      "to": "EditFeed",
+      "trigger": "id=edit_feed_row_0",
+      "given": "seed",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_edit_feed"
+        }
+      ],
+      "param": "the feed to edit"
+    },
+    {
+      "from": "FeedList",
+      "to": "OpmlImport",
+      "trigger": "id=menu_import_opml",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        }
+      ]
     }
   ],
   "entities": [
@@ -160,6 +215,31 @@
           "name": "notify",
           "type": "boolean",
           "default": false
+        },
+        {
+          "name": "openArticlesWith",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "fetchOgImages",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "alternateId",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "name": "blockRules",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "name": "allowRules",
+          "type": "string",
+          "default": ""
         }
       ]
     },
@@ -436,6 +516,73 @@
           ],
           "returns": "Promise<void>",
           "does": "Marks every article read: of one feed when feedId is non-empty, else of every feed with tag when tag is non-empty, else of every feed."
+        },
+        {
+          "name": "getFeed",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<Feed | null>",
+          "does": "The feed with this id, or null."
+        },
+        {
+          "name": "updateFeed",
+          "params": [
+            {
+              "name": "feed",
+              "type": "Feed"
+            }
+          ],
+          "returns": "Promise<void>",
+          "does": "Saves a feed's URL, title, tag and per-feed options."
+        },
+        {
+          "name": "deleteFeed",
+          "params": [
+            {
+              "name": "feedId",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<void>",
+          "does": "Removes a feed and every article of it."
+        },
+        {
+          "name": "fetchOpml",
+          "params": [
+            {
+              "name": "url",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<string>",
+          "does": "Fetches an OPML document from a URL and returns its text; rejects when the URL is not a URL or the page is not a feed document."
+        },
+        {
+          "name": "exportOpml",
+          "params": [],
+          "returns": "Promise<string>",
+          "does": "The whole subscription list as OPML 1.1, feeds grouped under their tags, each with its per-feed options."
+        },
+        {
+          "name": "exportOpmlToFile",
+          "params": [],
+          "returns": "Promise<string>",
+          "does": "Writes the whole subscription list as OPML 1.1 to a file in the app's own storage and returns the file's path."
+        },
+        {
+          "name": "importOpml",
+          "params": [
+            {
+              "name": "xml",
+              "type": "string"
+            }
+          ],
+          "returns": "Promise<number>",
+          "does": "Parses an OPML 1.1 document and saves every feed in it (updating one already subscribed) with its tag and per-feed options; returns how many feeds it holds."
         }
       ]
     }
@@ -1013,6 +1160,313 @@
           "action": "keyEvent",
           "key": "Back",
           "expect": "id=article_title"
+        }
+      ]
+    },
+    {
+      "id": "F21",
+      "screen": "FeedList",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "The overflow offers Edit feed; with several feeds it asks which one and opens that feed's editor.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_edit_feed"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_edit_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=edit_feed_row_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=edit_feed_row_0",
+          "expect": "id=feed_url_input"
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "screen": "EditFeed",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "Renaming a feed and giving it a tag saves both; the drawer shows the new name.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=feed_title_input",
+          "text": "Oniro News Room",
+          "clear": true
+        },
+        {
+          "action": "inputText",
+          "selector": "id=tag_input",
+          "text": "World",
+          "clear": true
+        },
+        {
+          "action": "click",
+          "selector": "id=edit_feed_ok",
+          "waitMs": 800
+        },
+        {
+          "action": "wait",
+          "selector": "id=article_list"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro News Room"
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "screen": "EditFeed",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "A URL that is not a URL is refused: the editor says so.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=feed_url_input",
+          "text": "not a url",
+          "clear": true,
+          "expect": "text=Not a valid URL"
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "screen": "EditFeed",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "Back from the editor returns to the article list without saving.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=article_list"
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "screen": "FeedList",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "Delete feed lists the feeds and removes the one checked, with its articles.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_delete_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=delete_feed_row_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=delete_feed_row_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=delete_feed_ok",
+          "waitMs": 800
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro Atom Journal",
+          "gone": true
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "screen": "FeedList",
+      "feature": "opml",
+      "given": "seed",
+      "parts": [
+        "doc:README.md#features/opml-import-export"
+      ],
+      "description": "Export feeds to OPML writes the subscription list to a file, each feed under its tag.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_export_opml",
+          "waitMs": 3000,
+          "observe": [
+            {
+              "with": "file",
+              "path": "files/feeder-export.opml",
+              "expect": "matches",
+              "pattern": "rss-news[.]xml",
+              "withinMs": 5000
+            },
+            {
+              "with": "file",
+              "path": "files/feeder-export.opml",
+              "expect": "matches",
+              "pattern": "title=\"News\"",
+              "withinMs": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "screen": "OpmlImport",
+      "feature": "opml",
+      "parts": [
+        "doc:README.md#features/opml-import-export"
+      ],
+      "description": "Importing an OPML from its URL shows what the file holds and adds the feeds under their tags.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=opml_url_input",
+          "text": "http://localhost:8765/feeds.opml"
+        },
+        {
+          "action": "click",
+          "selector": "id=opml_import"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Import 5 feeds"
+        },
+        {
+          "action": "click",
+          "selector": "id=opml_ok",
+          "waitMs": 2500
+        },
+        {
+          "action": "click",
+          "selector": "id=open_drawer"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Oniro Photo Gallery"
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "screen": "OpmlImport",
+      "feature": "opml",
+      "description": "An OPML that cannot be read says so instead of showing feeds.",
+      "steps": [
+        {
+          "action": "inputText",
+          "selector": "id=opml_url_input",
+          "text": "http://localhost:8765/not-a-feed.html"
+        },
+        {
+          "action": "click",
+          "selector": "id=opml_import"
+        },
+        {
+          "action": "wait",
+          "selector": "text*=Failed to import OPML"
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "screen": "OpmlImport",
+      "feature": "opml",
+      "description": "Back from the import screen returns to the article list.",
+      "steps": [
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        }
+      ]
+    },
+    {
+      "id": "F30",
+      "screen": "EditFeed",
+      "feature": "manage-feed",
+      "given": "seed",
+      "description": "A per-feed option the user turns on is saved and shown again when the feed is edited later.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=toggle_notify"
+        },
+        {
+          "action": "click",
+          "selector": "id=edit_feed_ok",
+          "waitMs": 800
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_edit_feed"
+        },
+        {
+          "action": "click",
+          "selector": "id=edit_feed_row_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=toggle_notify,checked=true"
+        }
+      ]
+    },
+    {
+      "id": "F31",
+      "screen": "FeedList",
+      "feature": "manage-feed",
+      "description": "The overflow offers Edit feed and Delete feed beside Import feeds from OPML and Export feeds to OPML.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_edit_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_delete_feed"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_import_opml"
+        },
+        {
+          "action": "wait",
+          "selector": "id=menu_export_opml"
         }
       ]
     }

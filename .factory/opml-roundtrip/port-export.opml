@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.1" xmlns:feeder="https://nononsenseapps.com/feeder">
+  <head>
+    <title>
+      Feeder
+    </title>
+  </head>
+  <body>
+    <outline title="Blogs" text="Blogs">
+      <outline feeder:notify="false" feeder:openArticlesWith="" feeder:alternateId="false" feeder:fetchOgImages="false" title="Oniro Atom Journal" text="Oniro Atom Journal" type="rss" xmlUrl="http://localhost:8765/atom-blog.xml"/>
+    </outline>
+    <outline title="News" text="News">
+      <outline feeder:notify="true" feeder:openArticlesWith="" feeder:alternateId="false" feeder:fetchOgImages="false" title="Oniro Daily News" text="Oniro Daily News" type="rss" xmlUrl="http://localhost:8765/rss-news.xml"/>
+    </outline>
+    <outline title="Photos" text="Photos">
+      <outline feeder:notify="false" feeder:openArticlesWith="" feeder:alternateId="false" feeder:fetchOgImages="false" title="Oniro Photo Gallery" text="Oniro Photo Gallery" type="rss" xmlUrl="http://localhost:8765/rss-photos.xml"/>
+    </outline>
+    <outline title="Tech" text="Tech">
+      <outline feeder:notify="false" feeder:openArticlesWith="" feeder:alternateId="false" feeder:fetchOgImages="false" title="Oniro Tech Blog" text="Oniro Tech Blog" type="rss" xmlUrl="http://localhost:8765/rss-tech.xml"/>
+    </outline>
+    <outline feeder:notify="false" feeder:openArticlesWith="" feeder:alternateId="false" feeder:fetchOgImages="false" title="Oniro Podcast Notes" text="Oniro Podcast Notes" type="rss" xmlUrl="http://localhost:8765/jsonfeed-podcast.json"/>
+  </body>
+</opml>

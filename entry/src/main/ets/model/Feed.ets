@@ -8,7 +8,15 @@ export interface FeedData {
   title: string;
   tag: string;
   notify: boolean;
+  openArticlesWith: string;
+  fetchOgImages: boolean;
+  alternateId: boolean;
+  blockRules: string;
+  allowRules: string;
 }
+
+/** What a feed's articles open with by default (the original's PREF_VAL_OPEN_WITH_*). */
+export const OPEN_WITH_APP_DEFAULT = '';
 
 @ObservedV2
 export class Feed {
@@ -17,6 +25,11 @@ export class Feed {
   @Trace title: string = '';
   @Trace tag: string = '';
   @Trace notify: boolean = false;
+  @Trace openArticlesWith: string = OPEN_WITH_APP_DEFAULT;
+  @Trace fetchOgImages: boolean = false;
+  @Trace alternateId: boolean = false;
+  @Trace blockRules: string = '';
+  @Trace allowRules: string = '';
 
   /**
    * JSON.stringify calls this, for one entity or a list of them. Without it the fields are written under internal
@@ -29,6 +42,11 @@ export class Feed {
       title: this.title,
       tag: this.tag,
       notify: this.notify,
+      openArticlesWith: this.openArticlesWith,
+      fetchOgImages: this.fetchOgImages,
+      alternateId: this.alternateId,
+      blockRules: this.blockRules,
+      allowRules: this.allowRules,
     };
   }
 
@@ -49,6 +67,21 @@ export class Feed {
     }
     if (d.notify !== undefined) {
       item.notify = d.notify;
+    }
+    if (d.openArticlesWith !== undefined) {
+      item.openArticlesWith = d.openArticlesWith;
+    }
+    if (d.fetchOgImages !== undefined) {
+      item.fetchOgImages = d.fetchOgImages;
+    }
+    if (d.alternateId !== undefined) {
+      item.alternateId = d.alternateId;
+    }
+    if (d.blockRules !== undefined) {
+      item.blockRules = d.blockRules;
+    }
+    if (d.allowRules !== undefined) {
+      item.allowRules = d.allowRules;
     }
     return item;
   }

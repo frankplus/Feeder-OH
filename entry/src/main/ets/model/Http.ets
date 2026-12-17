@@ -1,6 +1,7 @@
 // A plain HTTP GET for feeds and pages, over the system's http module. It returns the body, the status and the
 // content type; a network failure or a non-2xx status becomes a FeedError so the caller can say what happened.
 import { http } from '@kit.NetworkKit';
+import { util } from '@kit.ArkTS';
 import { FeedError, FeedErrorCode } from './FeedParser';
 
 export class HttpResult {
@@ -11,6 +12,16 @@ export class HttpResult {
 }
 
 const TIMEOUT_MS = 20000;
+
+/**
+ * The system's http module hands back a string when it treats the response as text, and the raw bytes when it
+ * does not - a plain file server sends an OPML as application/octet-stream, and a feed served with no type at all
+ * comes back the same way. The original reads those bytes and parses them, so they are decoded here.
+ */
+function decodeUtf8(bytes: ArrayBuffer): string {
+  const decoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
+  return decoder.decodeToString(new Uint8Array(bytes));
+}
 
 export async function httpGet(url: string): Promise<HttpResult> {
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
@@ -31,6 +42,8 @@ export async function httpGet(url: string): Promise<HttpResult> {
     let body = '';
     if (typeof response.result === 'string') {
       body = response.result;
+    } else if (response.result instanceof ArrayBuffer) {
+      body = decodeUtf8(response.result);
     } else {
       body = JSON.stringify(response.result);
     }

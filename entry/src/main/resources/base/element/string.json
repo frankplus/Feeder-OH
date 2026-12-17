@@ -315,6 +315,154 @@
     {
       "name": "copied_to_clipboard",
       "value": "Copied to clipboard"
+    },
+    {
+      "name": "title_EditFeed",
+      "value": "Edit feed"
+    },
+    {
+      "name": "title_OpmlImport",
+      "value": "Import feeds from OPML"
+    },
+    {
+      "name": "edit_feed",
+      "value": "Edit feed"
+    },
+    {
+      "name": "delete_feed",
+      "value": "Delete feed"
+    },
+    {
+      "name": "select_all",
+      "value": "Select all"
+    },
+    {
+      "name": "fetch_og_images",
+      "value": "Enhance thumbnails from article metadata"
+    },
+    {
+      "name": "fetch_og_images_desc",
+      "value": "Try to improve missing or low-quality thumbnails for this feed"
+    },
+    {
+      "name": "notify_for_new_items",
+      "value": "Notify for new items"
+    },
+    {
+      "name": "generate_extra_unique_ids",
+      "value": "Generate extra unique IDs"
+    },
+    {
+      "name": "only_enable_for_bad_id_feeds",
+      "value": "Only enable for feeds with bad IDs"
+    },
+    {
+      "name": "open_item_by_default_with",
+      "value": "Open items by default with"
+    },
+    {
+      "name": "use_app_default",
+      "value": "Use app default"
+    },
+    {
+      "name": "open_in_reader",
+      "value": "Reader"
+    },
+    {
+      "name": "open_in_custom_tab",
+      "value": "Custom tab"
+    },
+    {
+      "name": "open_in_default_browser",
+      "value": "Default browser"
+    },
+    {
+      "name": "article_filter_rules",
+      "value": "Article filtering rules"
+    },
+    {
+      "name": "article_filter_rules_desc",
+      "value": "One rule per line, written as FieldName=pattern. Available fields are Title, URL, Author, Tag and Content. The pattern is a regular expression which matches anywhere in the field; start it with (?i) to ignore case. Rules take effect on the next fetch and do not affect already-saved articles."
+    },
+    {
+      "name": "block_rules",
+      "value": "Block rules"
+    },
+    {
+      "name": "block_rules_desc",
+      "value": "Matching articles are never downloaded. Unlike the blocklist, this cannot be undone: removing a rule does not bring back articles which were already skipped."
+    },
+    {
+      "name": "allow_rules",
+      "value": "Allow rules"
+    },
+    {
+      "name": "allow_rules_desc",
+      "value": "If any allow rule is set, only matching articles are downloaded. A Tag rule is skipped for articles which have no tags, so a feed without tags is not emptied by a Tag rule alone."
+    },
+    {
+      "name": "article_rules_placeholder",
+      "value": "Title=(?i)sponsored"
+    },
+    {
+      "name": "import_feeds_from_opml",
+      "value": "Import feeds from OPML"
+    },
+    {
+      "name": "export_feeds_to_opml",
+      "value": "Export feeds to OPML"
+    },
+    {
+      "name": "failed_to_import_OPML",
+      "value": "Failed to import OPML"
+    },
+    {
+      "name": "failed_to_export_OPML",
+      "value": "Failed to export OPML"
+    },
+    {
+      "name": "import_x_feeds_with_y_tags",
+      "value": "Import %1$s with %2$s?"
+    },
+    {
+      "name": "feeds_count_one",
+      "value": "1 feed"
+    },
+    {
+      "name": "feeds_count_other",
+      "value": "%1$d feeds"
+    },
+    {
+      "name": "tags_count_one",
+      "value": "1 tag"
+    },
+    {
+      "name": "tags_count_other",
+      "value": "%1$d tags"
+    },
+    {
+      "name": "opml_url",
+      "value": "OPML file URL"
+    },
+    {
+      "name": "opml_url_hint",
+      "value": "Enter the OPML file address"
+    },
+    {
+      "name": "opml_import_verb",
+      "value": "Import"
+    },
+    {
+      "name": "importing",
+      "value": "Importing…"
+    },
+    {
+      "name": "exported_opml",
+      "value": "Exported feeds to OPML"
+    },
+    {
+      "name": "close_menu",
+      "value": "Close menu"
     }
   ]
 }

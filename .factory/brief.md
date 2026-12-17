@@ -4,8 +4,9 @@ Port of **Feeder** 2.26.0 (spacecowboy/Feeder) to OpenHarmony, bundle `com.oniro
 The release the port is made from: git tag `2.26.0`, commit `ecaad4a`, F-Droid build
 `app-fdroid-release.apk`, package `com.nononsenseapps.feeder`.
 
-**Slice 1 (core reading) is built and verified.** `factory verify --device GS6EVCTU800927` last passed
-2026-12-17 (nothing failed: 24/24 flows, 10/10 unit tests, Q 0.960). Slices 2–5 are the next sessions'.
+**Slices 1 (core reading) and 2 (feeds & OPML) are built and verified.** `factory verify --device GS6EVCTU800927`
+last passed 2026-12-17 (nothing failed: 37/37 flows — 31 F-points and 6 route walks, 17/17 unit tests, Q 0.924).
+Slices 3–5 are the next sessions'.
 
 ## Where things live
 - **Original checkout** (read-only, never change): `/home/francesco/Desktop/oniro/factory-apps/feeder/src/feeder`.
@@ -44,7 +45,9 @@ Dates are fixed in Sep/Oct 2026. `testdata/README.md` has the same table (withou
 ## The plan (committed)
 `factory scope`: **23 rows — 17 in scope across 5 slices, 6 later**. Slices:
 1. **Core reading — DONE, verified**: `feed-list`, `add-feed`, `article-list`, `reader`, `sync`, `offline-reading`.
-2. **Feeds & OPML** (next): `manage-feed` (edit/delete, per-feed options), `opml` (import & export).
+2. **Feeds & OPML — DONE, verified**: `manage-feed` (edit/delete, per-feed options), `opml` (import & export,
+   round-tripped with the original: `.factory/opml-roundtrip/`).
+3. **Saved & reading comfort** (next): `bookmarks`, `list-display`, `text-settings`, `reader-options`.
 3. **Saved & reading comfort**: `bookmarks`, `list-display`, `text-settings`, `reader-options`.
 4. **Settings**: `appearance`, `sync-settings`, `sort-and-limits`, `blocklist`.
 5. **Notifications**: `notifications`.
@@ -72,25 +75,55 @@ Later (out of the port for now): `feeder-sync`, `ai-summaries`, `local-translati
 - **Unit tests**: `entry/src/ohosTest/ets/test/model/FeedParser.test.ets` + `FeedSamples.ets` (the test feeds
   inlined — the test HAP cannot read `rawfile/testdata/…`; read feeds from constants instead).
 
-## What the next session does (slice 2: manage-feed + opml)
-1. `factory scope brief --slice 2`, `factory spec guide`, `factory scaffold guide`, `factory lessons`.
-2. Add to `.factory/appspec.json`: the EditFeed/Subscribe screen (`manage-feed`) and the OPML import/export
-   screens (`opml`), with F-points, routes and the OPML part; `factory spec check` after each change.
-   `factory scaffold` then adds the new screen stubs (it won't overwrite what is written).
-3. **The store needs new methods** (not in the slice-1 contract): `updateFeed(feed)`, `deleteFeed(feedId)`,
-   `setNotify(feedId, on)`, and OPML `exportOpml(): Promise<string>`, `importOpml(xml): Promise<number>`.
-   Add them to the store in `model/FeedStore.ets` and to the spec's `stores`.
-4. The Add feed screen already has Title and Tag fields; slice 2's Edit feed should reuse the same shape and
-   the original's per-feed options (`notify`, `alternateId`, `fetchOgImages`, `fullTextByDefault`,
-   `openArticlesWith`, `blockRules`, `allowRules` — most stay out until their slice, but keep the entity
-   fields ready).
-5. Verify (`factory verify --device GS6EVCTU800927`), review, re-judge, commit (signed off
-   `Signed-off-by: Francesco Pham <francesco.pham1@h-partners.com>`, no agent trailers).
+## What slice 2 built (all under `entry/src/main/ets/`, committed)
+- **Spec**: 6 screens (added **EditFeed** and **OpmlImport**), 6 routes, 31 F-points (F21–F31 are slice 2's); the
+  `Feed` entity grew `openArticlesWith`, `fetchOgImages`, `alternateId`, `blockRules`, `allowRules`; the store
+  contract grew the methods below.
+- **`model/Opml.ets`** — `writeOpml(feeds, settings, blocklist)` / `parseOpml(xml)` / `OpmlError`, a faithful port
+  of `OpmlWriter.kt` + `OpmlPullParser.kt`: tag outlines wrap their feeds, an untagged feed is top-level, a feed
+  is `<outline type="rss" xmlUrl title text>` plus `feeder:` attributes, settings and the blocklist under
+  `<feeder:settings>`, attribute whitespace written `&#10;`/`&#9;`, and the original's
+  reduce-to-url-and-type retry when a document is not well-formed. Pure text in, pure data out.
+- **`screens/EditFeedPage.ets`** — URL / Title / Tag, per-feed options (fetch images, notify, extra unique IDs),
+  what the article opens with, block and allow rules; OK saves, a URL that is not a URL is refused, Back leaves
+  without saving. Reached from the drawer's overflow ("Edit feed") — with several feeds visible it first asks
+  which (a picker, as the original does), with one it opens it directly.
+- **`screens/OpmlImportPage.ets`** — an OPML URL, an Import action, then what the file holds
+  ("Import N feeds with M tags?" and the feed titles/URLs) with OK to add and Cancel to go back; a file that is
+  not OPML says "Failed to import OPML".
+- **`FeedListPage`** — the overflow gained Edit feed, Delete feed (a tick list, with `delete_feed_ok`), Import
+  feeds from OPML and Export feeds to OPML, in the original's order, plus the "Exported feeds to OPML" snackbar.
+- **`FeedStore`** — `updateFeed`, `deleteFeed`, `exportOpml`, `exportOpmlToFile` (writes
+  `files/feeder-export.opml`), `importOpml`, `fetchOpml`, and `addFeedColumns` (an ALTER TABLE migration that
+  adds the five new feed columns to an existing `Feeder.db`).
+- **Unit tests**: `ohosTest/ets/test/model/Opml.test.ets` — the shared `feeds.opml`, a document with every
+  per-feed option plus settings and a blocklist (as the original writes it), a write→read round trip, tags
+  grouping, a page that is not OPML, and a feed outline with no URL.
+- **Round trip with the original, checked on the emulator**: `.factory/opml-roundtrip/` (both files and how).
+
+## What the next session does (slice 3: bookmarks, list-display, text-settings, reader-options)
+1. `factory scope brief --slice 3`, `factory spec guide`, `factory scaffold guide`, `factory lessons`.
+2. Four features: **bookmarks** (a saved flag on an article, read from the drawer — mini-drawer item
+   "Saved articles" already exists in the original's drawer; the port's `FeedItem`/`items` table needs a
+   `saved` column), **list-display** (card style, thumbnails, images only on Wi-Fi, max lines, titles only,
+   reading time, mark-read-on-scroll, the Fab, paging), **text-settings** (text scale, font, justification —
+   the original's `TextSettingsScreen`, and the reader's `ArticleBody` Web document must take them), and
+   **reader-options** (open articles/links with, adjacent articles, in-app audio player). Settings are the
+   original's `PREF_*` keys in `archmodel/SettingsStore.kt`; the port has no settings store yet — slice 3 is
+   where one is needed (slice 4's settings screen then reads the same store).
+3. The settings screens need a route from the drawer: the original's drawer has "Settings" at its foot
+   (slice 3 or 4 — check `factory scope`; the port's drawer has no Settings item yet).
+4. Add each feature's F-points (one per feature at least) and the parts the scope list names for them.
+5. Verify, then commit (signed off `Signed-off-by: Francesco Pham <francesco.pham1@h-partners.com>`, no agent
+   trailers). One full verify is ~8 minutes on this phone.
 
 ## The look
 `factory look derive` → `.factory/look.json`: accent `#0B8043`; type.display 28, type.title 22, type.body 16,
-type.secondary 12, space.l 16. The theme (`ets/theme/Theme.ets`) takes them. The last verify: dark 1.00,
-contrast 1.00. The vision judge is happy with the look now; the only open judge finding is asked (Q3).
+type.secondary 12, space.l 16. The theme (`ets/theme/Theme.ets`) takes them. The last verify (slice 2):
+dark 1.00, contrast 1.00. The vision judge is happy with the look; the only open judge finding is asked (Q3).
+Slice 2's two new screens (EditFeed, OpmlImport) have **no recorded state** in `.factory/reference/model.json`,
+so the judge has nothing to compare them with — they were judged only by the deterministic checks
+(`labels` 0.45, the kit's `#nav_back`/`#open_drawer` accessibility text, the slice-1 finding that stays).
 
 ## Recording (`.factory/reference/model.json`, 44 states)
 - The fresh traversal (s01–s42) ran from empty data; s10 is the notification-permission prompt.
@@ -147,11 +180,56 @@ contrast 1.00. The vision judge is happy with the look now; the only open judge 
 - The static test server must be running and the `hdc rport` set before every verify; the phone has internet,
   so a live feed would sync if the port subscribed one (it does not).
 
+## Factory and device notes learned in slice 2
+- **Touch nothing while `factory verify` runs.** Any `hdc` command of your own, or an Android emulator booting on
+  the host, makes the walker flake: a `dumpLayout` times out, or the app is reported "not on screen (windows:
+  com.ohos.sceneboard)" at step 0 and the whole run dies (G3 "home not reached"). Three verify attempts here
+  were lost that way (and session 3 lost its seed that way, most likely to the emulator I had just started):
+  the same flows pass in a clean run. Start the emulator only after a verify has finished.
+- **A wedged `uitest` hangs later commands**: a leftover `uitest uiInput inputText` or `uitest dumpLayout` on the
+  device makes the next one fail with "Wait for subscribe uitest.broadcast.command.reply timeout". Look with
+  `hdc -t GS6EVCTU800927 shell "ps -ef | grep uitest"` and kill the stray process before blaming the app
+  (`killall uitest` is not there; `kill -9 <pid>` works, and the process often exits on its own).
+- **The ArkWeb engine load can trip the freeze watchdog.** The first `Web` component in a process loads
+  `libarkweb_engine.so` on the main thread; on this phone it sometimes takes > 6 s, the system kills the app
+  (`THREAD_BLOCK_6S`, `processExit:1`, fault log under `~/.oniro/faultlogs/`) and the flow that was running fails
+  with "wrong-screen" (F20 the first time). The stack is `ld-musl` → `libarkweb_engine.so` → `libace_compatible`
+  — it is not app code, and the next run passed. A verify that fails with `kind app_freeze`: re-run before
+  hunting for a bug.
+- **The server's content type decides how the body arrives.** `python3 -m http.server` serves `.opml` as
+  `application/octet-stream`, and the platform's `http` module then hands back `result` as an `ArrayBuffer`
+  rather than a string. `model/Http.ets` used to `JSON.stringify` that into `"{}"`, so `parseOpml` got garbage
+  and F27 failed with a bare `import failed: {}` in the log. Fixed by decoding a non-string body as UTF-8 with
+  `util.TextDecoder` — this also covers feeds served with no or an unknown type. **A bare `{}` in a log line is
+  a `JSON.stringify` of an `Error`, so it says nothing: log `e.message`/`e.code` next time.**
+- `factory verify --only F27` is the cheap way to check one flow (a minute or so, and F27 needs no seed).
+- The **ArkWeb page is the app's own risk**: the reader and `ArticleWeb` both use a `Web` component (the original
+  renders the article with Compose text, no WebView at all). Slice 1 chose this and the judge accepted it; a
+  later slice could revisit it if the engine load keeps costing flows.
+- Android side (for cross-checks): the original's OPML **import is a file picker** (`OpenDocument`), its
+  **export is `CreateDocument`** (default name `feeder-export-<date>-<n>.opml`), and the picker filters by the
+  OPML mime types — an `.opml` file is offered to it as `application/octet-stream` and will not be listed, so
+  push it as `.xml` and poke MediaProvider
+  (`adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/x.xml`).
+  The emulator must be given a generous timeout when started as a background task (a 20-minute one killed a
+  boot mid-work).
+
 ## Open items and decisions (with their reasons, for whoever comes next)
 - **Q2 (open, default applies)**: the original's own "Feeder News" first-run feed is **not** added — its live
   articles would break the fixed-data flows. Built on: no Feeder News.
 - **Q3 (open, default applies)**: FeedList's "Search" bar action keeps the original's magnifier icon though it
   opens Add feed; the original does the same.
+- **Q4 (asked in slice 2, default applies)**: the original's OPML **import is a file picker** (`OpenDocument`)
+  and shows the parsed feeds in a dialog with OK/Cancel — it has no URL field; its **export** asks the user for a
+  location (`CreateDocument`). The port's OpmlImport screen asks for an **OPML URL** and its export writes
+  `files/feeder-export.opml` in the app's own storage (the screen, that field and `opml_import` are what F27/F28
+  drive — a system file picker cannot be replayed by the walker). Meanwhile: the URL field and the file in app
+  storage stay.
+- **Left out of slice 2 (deliberately)**: no per-feed option is a stub — Edit feed offers fetch images, notify,
+  extra unique IDs, open-with and the block/allow rules. `fullTextByDefault` and `imageUrl` are not in the port's
+  `Feed` at all (full text is out of the port, and the image URL is the original's icon feature); OPML reading
+  ignores those attributes and OPML writing omits them, which the original's parser defaults — checked on the
+  emulator (`.factory/opml-roundtrip/`).
 - **Left out of slice 1 (deliberately; their slices own them)**: the reader's **Save article** (bookmarks,
   slice 3), **Fetch full article** (full-text, out of the port), read aloud, translation, the home widget,
   cross-device sync. The reader's overflow has Share and Open in web browser only.

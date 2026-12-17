@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AppColors, Size, Space, Type } from '../theme/Theme';
-import { AppBar, BottomSheet, ChoiceRow, DrawerItem, Fab, Icons, IconButton, NavDrawer, PrimaryButton, Snackbar } from '../kit/Kit';
+import { AppBar, BottomSheet, ChoiceRow, ContentDialog, DataRow, DrawerItem, Fab, Icons, IconButton, NavDrawer, PrimaryButton, Snackbar } from '../kit/Kit';
 import { FeedStore } from '../model/FeedStore';
 import { Feed } from '../model/Feed';
 import { FeedItem } from '../model/FeedItem';
@@ -30,6 +30,12 @@ export struct FeedListPage {
   @Local filterShown: boolean = false;
   @Local refreshing: boolean = false;
   @Local loadFailed: boolean = false;
+  @Local editPickShown: boolean = false;
+  @Local editPickFeeds: Feed[] = [];
+  @Local deleteShown: boolean = false;
+  @Local deleteFeeds: Feed[] = [];
+  @Local deleteChecked: boolean[] = [];
+  @Local exportedShown: boolean = false;
   private scopeFeedId: string = '';
   private scopeTag: string = '';
   private feedNames: Map<string, string> = new Map<string, string>();
@@ -173,6 +179,71 @@ export struct FeedListPage {
     }
   }
 
+  /** The feeds the current scope shows: one feed, the feeds of a tag, or every feed. */
+  private visibleFeeds(): Feed[] {
+    if (this.scopeFeedId !== '') {
+      return this.feeds.filter((f: Feed) => f.id === this.scopeFeedId);
+    }
+    if (this.scopeTag !== '') {
+      return this.feeds.filter((f: Feed) => f.tag === this.scopeTag);
+    }
+    return this.feeds;
+  }
+
+  /** Edit feed: one visible feed opens its editor; several ask which one first. */
+  private onEditFeed(): void {
+    const visible: Feed[] = this.visibleFeeds();
+    if (visible.length === 1) {
+      this.pathStack.pushPathByName('EditFeed', visible[0].id);
+    } else {
+      this.editPickFeeds = visible;
+      this.editPickShown = true;
+    }
+  }
+
+  private onDeleteFeed(): void {
+    this.deleteFeeds = this.visibleFeeds();
+    const checked: boolean[] = [];
+    for (let i = 0; i < this.deleteFeeds.length; i++) {
+      checked.push(false);
+    }
+    this.deleteChecked = checked;
+    this.deleteShown = true;
+  }
+
+  private toggleDelete(index: number): void {
+    const next: boolean[] = this.deleteChecked.slice();
+    if (index >= 0 && index < next.length) {
+      next[index] = !next[index];
+    }
+    this.deleteChecked = next;
+  }
+
+  private async doDelete(): Promise<void> {
+    this.deleteShown = false;
+    try {
+      for (let i = 0; i < this.deleteFeeds.length; i++) {
+        if (this.deleteChecked[i]) {
+          await this.store.deleteFeed(this.deleteFeeds[i].id);
+        }
+      }
+      await this.reload();
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'delete feed failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
+  private async doExport(): Promise<void> {
+    try {
+      await this.store.exportOpmlToFile();
+      this.exportedShown = true;
+    } catch (e) {
+      hilog.error(0x0001, TAG, 'export OPML failed: %{public}s', JSON.stringify(e));
+      this.loadFailed = true;
+    }
+  }
+
   @Builder
   barActions() {
     IconButton({
@@ -216,6 +287,30 @@ export struct FeedListPage {
           this.menuShown = false;
           this.pathStack.pushPathByName('AddFeed', '');
         })
+      MenuItem({ content: $r('app.string.edit_feed') })
+        .id('menu_edit_feed')
+        .onClick(() => {
+          this.menuShown = false;
+          this.onEditFeed();
+        })
+      MenuItem({ content: $r('app.string.delete_feed') })
+        .id('menu_delete_feed')
+        .onClick(() => {
+          this.menuShown = false;
+          this.onDeleteFeed();
+        })
+      MenuItem({ content: $r('app.string.import_feeds_from_opml') })
+        .id('menu_import_opml')
+        .onClick(() => {
+          this.menuShown = false;
+          this.pathStack.pushPathByName('OpmlImport', '');
+        })
+      MenuItem({ content: $r('app.string.export_feeds_to_opml') })
+        .id('menu_export_opml')
+        .onClick(() => {
+          this.menuShown = false;
+          this.doExport();
+        })
     }
   }
 
@@ -249,6 +344,49 @@ export struct FeedListPage {
     }
     .width('100%')
     .padding(Space.l)
+  }
+
+  /** The feeds to pick from when several are shown and Edit feed was tapped. */
+  @Builder
+  editPickContent() {
+    Column({ space: Space.s }) {
+      Repeat<Feed>(this.editPickFeeds).each((ri: RepeatItem<Feed>) => {
+        ChoiceRow({
+          title: ri.item.title,
+          selected: false,
+          eid: 'edit_feed_row_' + ri.index,
+          onTap: () => {
+            this.editPickShown = false;
+            this.pathStack.pushPathByName('EditFeed', ri.item.id);
+          }
+        })
+      })
+        .key((feed: Feed) => feed.id)
+    }
+    .width('100%')
+  }
+
+  /** The feeds Delete feed can remove, each with a tick. */
+  @Builder
+  deleteContent() {
+    Column({ space: Space.s }) {
+      Repeat<Feed>(this.deleteFeeds).each((ri: RepeatItem<Feed>) => {
+        DataRow({
+          title: ri.item.title,
+          check: this.deleteChecked[ri.index] === true ? 'done' : 'open',
+          eid: 'delete_feed_row_' + ri.index,
+          checkId: 'delete_feed_check_' + ri.index,
+          onTap: () => {
+            this.toggleDelete(ri.index);
+          },
+          onCheck: () => {
+            this.toggleDelete(ri.index);
+          }
+        })
+      })
+        .key((feed: Feed) => feed.id)
+    }
+    .width('100%')
   }
 
   @Builder
@@ -401,6 +539,48 @@ export struct FeedListPage {
           this.drawerShown = false;
         }
       })
+
+      ContentDialog({
+        shown: this.editPickShown,
+        title: $r('app.string.edit_feed'),
+        confirmLabel: '',
+        cancelId: 'edit_feed_cancel',
+        content: () => {
+          this.editPickContent();
+        },
+        onClose: () => {
+          this.editPickShown = false;
+        }
+      })
+
+      ContentDialog({
+        shown: this.deleteShown,
+        title: $r('app.string.delete_feed'),
+        confirmLabel: $r('app.string.kit_ok'),
+        confirmId: 'delete_feed_ok',
+        cancelId: 'delete_feed_cancel',
+        content: () => {
+          this.deleteContent();
+        },
+        onConfirm: () => {
+          this.doDelete();
+        },
+        onClose: () => {
+          this.deleteShown = false;
+        }
+      })
+
+      if (this.exportedShown) {
+        Snackbar({
+          message: $r('app.string.exported_opml'),
+          actionLabel: $r('app.string.kit_ok'),
+          eid: 'export_bar',
+          actionId: 'export_dismiss',
+          onAction: () => {
+            this.exportedShown = false;
+          }
+        })
+      }
     }
     .width('100%')
     .height('100%')

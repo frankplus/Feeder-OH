@@ -4,7 +4,8 @@
 //
 // Usage: FeedStore.getInstance(); EntryAbility awaits init(context) before the first page. Every method that
 // touches storage or the network returns a Promise that rejects on failure; the screens catch it.
-import { relationalStore } from '@kit.ArkData';
+import { preferences, relationalStore } from '@kit.ArkData';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Feed } from './Feed';
@@ -13,18 +14,24 @@ import { SearchResult } from './SearchResult';
 import { FeedError, FeedErrorCode, isFeedContentType, ParsedArticle, ParsedFeed, parseFeed } from './FeedParser';
 import { httpGet } from './Http';
 import { looksLikeHtml } from './XmlDom';
+import { OpmlFeed, ParsedOpml, parseOpml, writeOpml } from './Opml';
 import { scheduleSync } from './SyncScheduler';
 
 const TAG = 'FeedStore';
 const DB_NAME = 'Feeder.db';
+const SETTINGS_NAME = 'feeder_settings';
+const BLOCKLIST_KEY = 'blocklist';
+const EXPORT_FILE = 'feeder-export.opml';
 
-const FEED_COLUMNS = 'id, url, title, tag, notify';
+const FEED_COLUMNS = 'id, url, title, tag, notify, openArticlesWith, fetchOgImages, alternateId, blockRules, allowRules';
 const ITEM_COLUMNS = 'id, feedId, guid, url, title, contentHtml, contentText, summary, image, author, ' +
   'datePublished, dateModified, tags, attachments, read, bookmarked, hasFeedImage';
 
 export class FeedStore {
   private static instance: FeedStore | null = null;
   private store: relationalStore.RdbStore | null = null;
+  private context: common.Context | null = null;
+  private settings: preferences.Preferences | null = null;
 
   static getInstance(): FeedStore {
     if (FeedStore.instance === null) {
@@ -37,13 +44,17 @@ export class FeedStore {
     if (this.store !== null) {
       return;
     }
+    this.context = context;
     try {
       const config: relationalStore.StoreConfig = { name: DB_NAME, securityLevel: relationalStore.SecurityLevel.S1 };
       const db = await relationalStore.getRdbStore(context, config);
-      if (db.version < 1) {
+      if (db.version < 2) {
         await db.executeSql('CREATE TABLE IF NOT EXISTS feeds(' +
           'id TEXT PRIMARY KEY, url TEXT NOT NULL, title TEXT NOT NULL DEFAULT \'\', ' +
-          'tag TEXT NOT NULL DEFAULT \'\', notify INTEGER NOT NULL DEFAULT 0)');
+          'tag TEXT NOT NULL DEFAULT \'\', notify INTEGER NOT NULL DEFAULT 0, ' +
+          'openArticlesWith TEXT NOT NULL DEFAULT \'\', fetchOgImages INTEGER NOT NULL DEFAULT 0, ' +
+          'alternateId INTEGER NOT NULL DEFAULT 0, blockRules TEXT NOT NULL DEFAULT \'\', ' +
+          'allowRules TEXT NOT NULL DEFAULT \'\')');
         await db.executeSql('CREATE TABLE IF NOT EXISTS items(' +
           'id TEXT PRIMARY KEY, feedId TEXT NOT NULL, guid TEXT DEFAULT \'\', url TEXT DEFAULT \'\', ' +
           'title TEXT DEFAULT \'\', contentHtml TEXT DEFAULT \'\', contentText TEXT DEFAULT \'\', ' +
@@ -53,7 +64,9 @@ export class FeedStore {
           'hasFeedImage INTEGER DEFAULT 0)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_feed ON items(feedId)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_date ON items(datePublished)');
-        db.version = 1;
+        // A database from an earlier build keeps its rows: add the per-feed option columns it lacks.
+        await this.addFeedColumns(db);
+        db.version = 2;
       }
       this.store = db;
       scheduleSync();
@@ -63,11 +76,44 @@ export class FeedStore {
     }
   }
 
+  /** Adds a per-feed option column that an earlier database lacks; a column that is already there is left alone. */
+  private async addFeedColumns(db: relationalStore.RdbStore): Promise<void> {
+    const columns: string[] = [
+      'openArticlesWith TEXT NOT NULL DEFAULT \'\'',
+      'fetchOgImages INTEGER NOT NULL DEFAULT 0',
+      'alternateId INTEGER NOT NULL DEFAULT 0',
+      'blockRules TEXT NOT NULL DEFAULT \'\'',
+      'allowRules TEXT NOT NULL DEFAULT \'\''
+    ];
+    for (const c of columns) {
+      try {
+        await db.executeSql('ALTER TABLE feeds ADD COLUMN ' + c);
+      } catch (e) {
+        // Already present in a database this build created.
+      }
+    }
+  }
+
   private db(): relationalStore.RdbStore {
     if (this.store === null) {
       throw new Error('The feed database is not open');
     }
     return this.store;
+  }
+
+  private ctx(): common.Context {
+    if (this.context === null) {
+      throw new Error('The feed store is not open');
+    }
+    return this.context;
+  }
+
+  /** The one preferences file this store keeps (the imported blocklist), opened once and shared. */
+  private prefs(): preferences.Preferences {
+    if (this.settings === null) {
+      this.settings = preferences.getPreferencesSync(this.ctx(), { name: SETTINGS_NAME });
+    }
+    return this.settings;
   }
 
   // Feeds
@@ -79,7 +125,17 @@ export class FeedStore {
     f.title = rs.getString(rs.getColumnIndex('title'));
     f.tag = rs.getString(rs.getColumnIndex('tag'));
     f.notify = rs.getLong(rs.getColumnIndex('notify')) === 1;
+    f.openArticlesWith = rs.getString(rs.getColumnIndex('openArticlesWith'));
+    f.fetchOgImages = rs.getLong(rs.getColumnIndex('fetchOgImages')) === 1;
+    f.alternateId = rs.getLong(rs.getColumnIndex('alternateId')) === 1;
+    f.blockRules = rs.getString(rs.getColumnIndex('blockRules'));
+    f.allowRules = rs.getString(rs.getColumnIndex('allowRules'));
     return f;
+  }
+
+  async getFeed(feedId: string): Promise<Feed | null> {
+    const feeds = await this.queryFeeds('SELECT ' + FEED_COLUMNS + ' FROM feeds WHERE id = ?', [feedId]);
+    return feeds.length > 0 ? feeds[0] : null;
   }
 
   async listFeeds(): Promise<Feed[]> {
@@ -292,12 +348,34 @@ export class FeedStore {
     return feed;
   }
 
+  private static feedValues(feed: Feed): relationalStore.ValueType[] {
+    return [
+      feed.id, feed.url, feed.title, feed.tag, feed.notify ? 1 : 0,
+      feed.openArticlesWith, feed.fetchOgImages ? 1 : 0, feed.alternateId ? 1 : 0,
+      feed.blockRules, feed.allowRules
+    ];
+  }
+
   private async upsertFeed(feed: Feed): Promise<void> {
     await this.db().executeSql(
-      'INSERT INTO feeds(id, url, title, tag, notify) VALUES(?, ?, ?, ?, ?) ' +
-      'ON CONFLICT(id) DO UPDATE SET url = excluded.url, title = excluded.title, ' +
-      'tag = excluded.tag, notify = excluded.notify',
-      [feed.id, feed.url, feed.title, feed.tag, feed.notify ? 1 : 0]);
+      'INSERT INTO feeds(id, url, title, tag, notify, openArticlesWith, fetchOgImages, alternateId, blockRules, allowRules) ' +
+      'VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ' +
+      'ON CONFLICT(id) DO UPDATE SET url = excluded.url, title = excluded.title, tag = excluded.tag, ' +
+      'notify = excluded.notify, openArticlesWith = excluded.openArticlesWith, ' +
+      'fetchOgImages = excluded.fetchOgImages, alternateId = excluded.alternateId, ' +
+      'blockRules = excluded.blockRules, allowRules = excluded.allowRules',
+      FeedStore.feedValues(feed));
+  }
+
+  /** Saves a feed the user edited: its URL, title, tag and per-feed options. */
+  async updateFeed(feed: Feed): Promise<void> {
+    await this.upsertFeed(feed);
+  }
+
+  /** Removes a feed and every article of it. */
+  async deleteFeed(feedId: string): Promise<void> {
+    await this.db().executeSql('DELETE FROM items WHERE feedId = ?', [feedId]);
+    await this.db().executeSql('DELETE FROM feeds WHERE id = ?', [feedId]);
   }
 
   private async storeItems(feed: Feed, parsed: ParsedFeed): Promise<number> {
@@ -377,6 +455,101 @@ export class FeedStore {
     }
     hilog.info(0x0001, TAG, 'sync finished: %{public}d feeds', ok);
     return ok;
+  }
+
+  // OPML
+
+  private loadBlocklist(): string[] {
+    try {
+      const raw: string = this.prefs().getSync(BLOCKLIST_KEY, '[]') as string;
+      const parsed: Object = JSON.parse(raw) as Object;
+      return Array.isArray(parsed) ? (parsed as string[]) : [];
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'blocklist read failed: %{public}s', JSON.stringify(e));
+      return [];
+    }
+  }
+
+  private async saveBlocklist(patterns: string[]): Promise<void> {
+    if (patterns.length === 0) {
+      return;
+    }
+    try {
+      const merged: string[] = this.loadBlocklist();
+      for (const p of patterns) {
+        if (p.trim() !== '' && merged.indexOf(p) < 0) {
+          merged.push(p);
+        }
+      }
+      this.prefs().putSync(BLOCKLIST_KEY, JSON.stringify(merged));
+      await this.prefs().flush();
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'blocklist save failed: %{public}s', JSON.stringify(e));
+    }
+  }
+
+  /** Fetches an OPML document from a URL and returns its text. A URL that is not a URL, or a page that is not a
+   *  feed document, rejects with the parser's typed error. */
+  async fetchOpml(url: string): Promise<string> {
+    const trimmed: string = url.trim();
+    if (trimmed === '' || (!trimmed.startsWith('http://') && !trimmed.startsWith('https://'))) {
+      throw new FeedError(FeedErrorCode.InvalidUrl, 'Not a valid URL');
+    }
+    const res = await httpGet(trimmed);
+    if (looksLikeHtml(res.body)) {
+      throw new FeedError(FeedErrorCode.InvalidUrl, 'Not an OPML document');
+    }
+    return res.body;
+  }
+
+  /** The whole subscription list as OPML 1.1, feeds grouped under their tags, each with its per-feed options. */
+  async exportOpml(): Promise<string> {
+    const feeds: Feed[] = await this.listFeeds();
+    const opmlFeeds: OpmlFeed[] = [];
+    for (const f of feeds) {
+      opmlFeeds.push({
+        url: f.url, title: f.title, tag: f.tag, notify: f.notify,
+        openArticlesWith: f.openArticlesWith, fetchOgImages: f.fetchOgImages,
+        alternateId: f.alternateId, blockRules: f.blockRules, allowRules: f.allowRules
+      });
+    }
+    return writeOpml(opmlFeeds, [], this.loadBlocklist());
+  }
+
+  /** Writes the subscription list as OPML 1.1 to a file in the app's own storage and returns its path. */
+  async exportOpmlToFile(): Promise<string> {
+    const xml: string = await this.exportOpml();
+    const path: string = this.ctx().filesDir + '/' + EXPORT_FILE;
+    const file = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(file.fd, xml);
+    } finally {
+      fs.closeSync(file);
+    }
+    hilog.info(0x0001, TAG, 'exported OPML to %{public}s', path);
+    return path;
+  }
+
+  /** Parses an OPML 1.1 document and saves every feed in it, with its tag and per-feed options. */
+  async importOpml(xml: string): Promise<number> {
+    const parsed: ParsedOpml = parseOpml(xml);
+    for (const f of parsed.feeds) {
+      const feed = new Feed();
+      feed.id = f.url;
+      feed.url = f.url;
+      feed.title = f.title === '' ? f.url : f.title;
+      feed.tag = f.tag;
+      feed.notify = f.notify;
+      feed.openArticlesWith = f.openArticlesWith;
+      feed.fetchOgImages = f.fetchOgImages;
+      feed.alternateId = f.alternateId;
+      feed.blockRules = f.blockRules;
+      feed.allowRules = f.allowRules;
+      await this.upsertFeed(feed);
+    }
+    await this.saveBlocklist(parsed.blocklist);
+    hilog.info(0x0001, TAG, 'imported OPML with %{public}d feeds', parsed.feeds.length);
+    return parsed.feeds.length;
   }
 }
 
