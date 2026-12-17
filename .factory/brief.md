@@ -140,9 +140,6 @@ takes it from the brief. Correct a value once the first screens are judged (`fac
 - **DB**: Room v40; entities `Feed`, `FeedItem`, `BlocklistEntry`, `ReadStatusSynced`, `RemoteFeed`,
   `RemoteReadMark`, `SyncDevice`, `SyncRemote` (the last four are the out-of-scope sync).
 
-## Factory / platform notes
-_(filled in at the end of this session)_
-
 ## What the next session does (slice 1)
 1. `factory scope brief --slice 1` — the brief of the slice; then `factory spec guide` and `factory scaffold guide`
    and `factory lessons` before writing.
