@@ -1,0 +1,239 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.1408,
+     1,
+     0.4708
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.9139,
+     0.1408,
+     1,
+     0.3742
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "2.26.0 released\n🚀 Features \n* Added buttons for saving and marking as unread on reader screen (#1284) by @spacecowboy in #1284\n* Added seekable read-aloud playback and spoken-text following (#1283) by @JaredTweed in",
+    "b": [
+     0.9917,
+     0.3875,
+     1,
+     0.44
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.9917,
+     0.4446,
+     1,
+     0.4621
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.4883,
+     1,
+     0.8183
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.9139,
+     0.4883,
+     1,
+     0.7217
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "2.25.0 released\n🚀 Features \n* Added justified article text setting (#1263) by @cherishmashankar in #1263\n🐛 Bug Fixes & Minor Changes \n* Restricted mark-as-read-on-scroll to items leaving at the top (#1278) by @upla",
+    "b": [
+     0.9917,
+     0.735,
+     1,
+     0.7875
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.9917,
+     0.7921,
+     1,
+     0.8096
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.8358,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.9139,
+     0.8358,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.8861,
+     0.0625,
+     1,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open navigation drawer",
+    "b": [
+     0.9148,
+     0.0754,
+     0.9731,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1067,
+     0.875,
+     0.1633
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "All feeds",
+    "b": [
+     0.1269,
+     0.1221,
+     0.7778,
+     0.1483
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "16",
+    "desc": "16 unread articles",
+    "b": [
+     0.788,
+     0.1221,
+     0.8361,
+     0.1483
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1633,
+     0.875,
+     0.22
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Saved articles",
+    "b": [
+     0.1269,
+     0.1788,
+     0.8361,
+     0.205
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.2213,
+     0.875,
+     0.2779
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Feed Icon",
+    "b": [
+     0.0296,
+     0.2367,
+     0.088,
+     0.2629
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.1269,
+     0.2367,
+     0.7778,
+     0.2629
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "16",
+    "desc": "16 unread articles",
+    "b": [
+     0.788,
+     0.2367,
+     0.8361,
+     0.2629
+    ]
+   }
+  ]
+ }
+}

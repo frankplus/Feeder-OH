@@ -1,0 +1,168 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Nothing to read here. Would you like to…",
+    "b": [
+     0.9139,
+     0.4433,
+     1,
+     0.5225
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.54,
+     1,
+     0.6012
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.6188,
+     1,
+     0.68
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.8861,
+     0.0625,
+     0.9898,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open navigation drawer",
+    "b": [
+     0.9148,
+     0.0754,
+     0.9731,
+     0.1017
+    ]
+   },
+   {
+    "type": "EditText",
+    "click": true,
+    "b": [
+     0.9898,
+     0.0621,
+     1,
+     0.1233
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Search",
+    "b": [
+     0.9898,
+     0.0621,
+     1,
+     0.1233
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1067,
+     0.875,
+     0.1633
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "All feeds",
+    "b": [
+     0.1269,
+     0.1221,
+     0.8361,
+     0.1483
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1633,
+     0.875,
+     0.22
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Saved articles",
+    "b": [
+     0.1269,
+     0.1788,
+     0.8361,
+     0.205
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.2213,
+     0.875,
+     0.2779
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Feed Icon",
+    "b": [
+     0.0296,
+     0.2367,
+     0.088,
+     0.2629
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.1269,
+     0.2367,
+     0.8361,
+     0.2629
+    ]
+   }
+  ]
+ }
+}

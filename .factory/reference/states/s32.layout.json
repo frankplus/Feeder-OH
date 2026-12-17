@@ -1,0 +1,351 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.1233,
+     0.9611,
+     0.1933
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Theme",
+    "b": [
+     0.1944,
+     0.1333,
+     0.3194,
+     0.1596
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "E Ink",
+    "b": [
+     0.1944,
+     0.1617,
+     0.2694,
+     0.1838
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.2021,
+     0.9611,
+     0.2721
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Dynamic colors",
+    "b": [
+     0.1944,
+     0.2242,
+     0.4741,
+     0.2504
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.2808,
+     0.9611,
+     0.3508
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Preferred dark theme",
+    "b": [
+     0.1944,
+     0.2908,
+     0.5759,
+     0.3171
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Dark",
+    "b": [
+     0.1944,
+     0.3192,
+     0.2657,
+     0.3413
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.3596,
+     0.9611,
+     0.4321
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Notify for new items",
+    "b": [
+     0.1944,
+     0.3596,
+     0.5593,
+     0.3858
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Permission must be granted before notifications can be enabled.",
+    "b": [
+     0.1944,
+     0.3879,
+     0.9611,
+     0.4321
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Block list",
+    "b": [
+     0.1944,
+     0.4554,
+     0.3269,
+     0.4729
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.4858,
+     0.9611,
+     0.5558
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Filters",
+    "b": [
+     0.1944,
+     0.5079,
+     0.3083,
+     0.5342
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.5646,
+     0.9611,
+     0.6346
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Apply to summaries",
+    "b": [
+     0.1944,
+     0.5867,
+     0.5528,
+     0.6129
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.6433,
+     0.9611,
+     0.7133
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Apply to links",
+    "b": [
+     0.1944,
+     0.6654,
+     0.4361,
+     0.6917
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Text",
+    "b": [
+     0.1944,
+     0.7367,
+     0.2546,
+     0.7542
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.7671,
+     0.9611,
+     0.8371
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Text settings",
+    "b": [
+     0.1944,
+     0.7771,
+     0.425,
+     0.8033
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Roboto",
+    "b": [
+     0.1944,
+     0.8054,
+     0.3037,
+     0.8275
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Syncing",
+    "b": [
+     0.1944,
+     0.8604,
+     0.3093,
+     0.8779
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.8908,
+     0.9611,
+     0.9608
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Look for new articles…",
+    "b": [
+     0.1944,
+     0.9008,
+     0.6074,
+     0.9271
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Every hour",
+    "b": [
+     0.1944,
+     0.9292,
+     0.3537,
+     0.9513
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.9696,
+     0.9611,
+     1
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Upon app start",
+    "b": [
+     0.1944,
+     0.9917,
+     0.4611,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0111,
+     0.0625,
+     0.1278,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Go back",
+    "b": [
+     0.0398,
+     0.0754,
+     0.0981,
+     0.1017
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Settings",
+    "b": [
+     0.137,
+     0.0729,
+     0.3287,
+     0.1038
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "id": "navigationBarBackground",
+    "b": [
+     0,
+     0.9738,
+     1,
+     1
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+{"type":"ask","id":"Q1","ts":"2026-12-17T17:52:00.297Z","from":"capture","text":"The recording of the original ends at s10: the system asks for a permission (\"Allow Feeder to send you notifications?\"): grant it on the device, as a user would. A person can do that step on the device; `factory capture --continue` then records what is behind it.","default":"what is behind that screen is not recorded: its screens are built from the original's code alone, with no picture to compare them to","waits":false,"about":"capture:s10:permission"}
+{"type":"answer","id":"Q1","ts":"2026-12-17T17:57:57.148Z","by":"capture","text":"done: 1 state(s) recorded after it"}
+{"type":"took","id":"Q1","ts":"2026-12-17T17:57:57.149Z","by":"capture"}

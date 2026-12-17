@@ -1,0 +1,382 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.1408,
+     1,
+     0.4708
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.9139,
+     0.1408,
+     1,
+     0.3742
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "OpenHarmony 5.0 ships with a new ArkUI renderer\nThe OpenHarmony 5.0 release brings a rewritten ArkUI renderer, faster cold starts and a smaller runtime. This paragraph exists to exercise inline hyperlinks and emphasis. Highlights \n* New declarative",
+    "b": [
+     0.9917,
+     0.3875,
+     1,
+     0.44
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.9917,
+     0.4446,
+     1,
+     0.4621
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.4883,
+     1,
+     0.5804
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro project publishes its 2026 roadmap\nThe 2026 roadmap lists three pillars: \n1. Device enablement\n2. Developer tooling\n3. Application porting\nEach pillar links to a tracker. See the roadmap page for details.",
+    "b": [
+     0.9917,
+     0.4971,
+     1,
+     0.5496
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.9917,
+     0.5542,
+     1,
+     0.5717
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.5979,
+     1,
+     0.9279
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.9139,
+     0.5979,
+     1,
+     0.8313
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "A quiet week in the standards body\nNo new drafts were merged this week. The mailing list was quiet.",
+    "b": [
+     0.9917,
+     0.8446,
+     1,
+     0.8971
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.9917,
+     0.9017,
+     1,
+     0.9192
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.9139,
+     0.9454,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Correction: the conference date moved again\nThe conference is on 12 November 2026, not October. Apologies for the confusion.",
+    "b": [
+     0.9917,
+     0.9542,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.8861,
+     0.0625,
+     1,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open navigation drawer",
+    "b": [
+     0.9148,
+     0.0754,
+     0.9731,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1067,
+     0.875,
+     0.1633
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "All feeds",
+    "b": [
+     0.1269,
+     0.1221,
+     0.8009,
+     0.1483
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "8",
+    "desc": "8 unread articles",
+    "b": [
+     0.8111,
+     0.1221,
+     0.8361,
+     0.1483
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.1633,
+     0.875,
+     0.22
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Saved articles",
+    "b": [
+     0.1269,
+     0.1788,
+     0.8361,
+     0.205
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.1269,
+     0.2233,
+     0.8009,
+     0.2758
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "News",
+    "b": [
+     0.1269,
+     0.2367,
+     0.8009,
+     0.2629
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "3",
+    "desc": "3 unread articles",
+    "b": [
+     0.8111,
+     0.2367,
+     0.8361,
+     0.2629
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.2779,
+     0.875,
+     0.3346
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Feed Icon",
+    "b": [
+     0.0296,
+     0.2933,
+     0.088,
+     0.3196
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.1269,
+     0.2933,
+     0.8361,
+     0.3196
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.3346,
+     0.875,
+     0.3913
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Feed Icon",
+    "b": [
+     0.0296,
+     0.35,
+     0.088,
+     0.3762
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Atom Journal",
+    "b": [
+     0.1269,
+     0.35,
+     0.8009,
+     0.3762
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "3",
+    "desc": "3 unread articles",
+    "b": [
+     0.8111,
+     0.35,
+     0.8361,
+     0.3762
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0,
+     0.3913,
+     0.875,
+     0.4479
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Feed Icon",
+    "b": [
+     0.0296,
+     0.4067,
+     0.088,
+     0.4329
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Podcast Notes",
+    "b": [
+     0.1269,
+     0.4067,
+     0.8009,
+     0.4329
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "2",
+    "desc": "2 unread articles",
+    "b": [
+     0.8111,
+     0.4067,
+     0.8361,
+     0.4329
+    ]
+   },
+   {
+    "type": "View",
+    "id": "navigationBarBackground",
+    "b": [
+     0,
+     0.9738,
+     1,
+     1
+    ]
+   }
+  ]
+ }
+}

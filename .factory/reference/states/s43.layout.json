@@ -1,0 +1,319 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.1408,
+     0.9611,
+     0.4708
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.0389,
+     0.1408,
+     0.9611,
+     0.3742
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "OpenHarmony 5.0 ships with a new ArkUI renderer\nThe OpenHarmony 5.0 release brings a rewritten ArkUI renderer, faster cold starts and a smaller runtime. This paragraph exists to exercise inline hyperlinks and emphasis. Highlights \n* New declarative",
+    "b": [
+     0.1167,
+     0.3875,
+     0.9417,
+     0.44
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.1167,
+     0.4446,
+     0.7648,
+     0.4621
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oct 1, 2026",
+    "b": [
+     0.775,
+     0.4446,
+     0.9417,
+     0.4621
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.4883,
+     0.9611,
+     0.5804
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro project publishes its 2026 roadmap\nThe 2026 roadmap lists three pillars: \n1. Device enablement\n2. Developer tooling\n3. Application porting\nEach pillar links to a tracker. See the roadmap page for details.",
+    "b": [
+     0.1167,
+     0.4971,
+     0.9417,
+     0.5496
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.1167,
+     0.5542,
+     0.7426,
+     0.5717
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Sep 30, 2026",
+    "b": [
+     0.7528,
+     0.5542,
+     0.9417,
+     0.5717
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.5979,
+     0.9611,
+     0.9279
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.0389,
+     0.5979,
+     0.9611,
+     0.8313
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "A quiet week in the standards body\nNo new drafts were merged this week. The mailing list was quiet.",
+    "b": [
+     0.1167,
+     0.8446,
+     0.9417,
+     0.8971
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.1167,
+     0.9017,
+     0.7426,
+     0.9192
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Sep 22, 2026",
+    "b": [
+     0.7528,
+     0.9017,
+     0.825,
+     0.9192
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.9454,
+     0.9611,
+     1
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Correction: the conference date moved again\nThe conference is on 12 November 2026, not October. Apologies for the confusion.",
+    "b": [
+     0.1167,
+     0.9542,
+     0.9417,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Refreshing",
+    "b": [
+     0.4759,
+     0.1038,
+     0.525,
+     0.1125
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0111,
+     0.0625,
+     0.1278,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open navigation drawer",
+    "b": [
+     0.0398,
+     0.0754,
+     0.0981,
+     0.1017
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oniro Daily News",
+    "b": [
+     0.137,
+     0.0729,
+     0.5361,
+     0.1038
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.6407,
+     0.0625,
+     0.7574,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Search",
+    "b": [
+     0.6694,
+     0.0754,
+     0.7278,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.7574,
+     0.0625,
+     0.8741,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Filter",
+    "b": [
+     0.7861,
+     0.0754,
+     0.8444,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.8741,
+     0.0625,
+     0.9907,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open menu",
+    "b": [
+     0.9028,
+     0.0754,
+     0.9611,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.825,
+     0.895,
+     0.9611,
+     0.9563
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Mark all as read",
+    "b": [
+     0.8639,
+     0.9125,
+     0.9222,
+     0.9388
+    ]
+   },
+   {
+    "type": "View",
+    "id": "navigationBarBackground",
+    "b": [
+     0,
+     0.9738,
+     1,
+     1
+    ]
+   }
+  ]
+ }
+}

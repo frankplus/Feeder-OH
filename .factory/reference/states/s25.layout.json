@@ -1,0 +1,58 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "ViewGroup",
+    "id": "content",
+    "b": [
+     0.6472,
+     0.4654,
+     1,
+     0.5354
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.6472,
+     0.4742,
+     1,
+     0.5004
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Select all",
+    "b": [
+     0.8037,
+     0.4875,
+     0.9704,
+     0.5004
+    ]
+   },
+   {
+    "type": "Button",
+    "desc": "Close menu",
+    "click": true,
+    "b": [
+     0.6472,
+     0.5004,
+     1,
+     0.5354
+    ]
+   }
+  ]
+ }
+}

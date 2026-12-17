@@ -1,0 +1,269 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.1408,
+     0.9611,
+     0.4708
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.0389,
+     0.1408,
+     0.9611,
+     0.3742
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "2.26.0 released\n🚀 Features \n* Added buttons for saving and marking as unread on reader screen (#1284) by @spacecowboy in #1284\n* Added seekable read-aloud playback and spoken-text following (#1283) by @JaredTweed in",
+    "b": [
+     0.1167,
+     0.3875,
+     0.9417,
+     0.44
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.1167,
+     0.4446,
+     0.7417,
+     0.4621
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Nov 22, 2026",
+    "b": [
+     0.7519,
+     0.4446,
+     0.9417,
+     0.4621
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.4883,
+     0.9611,
+     0.8183
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.0389,
+     0.4883,
+     0.9611,
+     0.7217
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "2.25.0 released\n🚀 Features \n* Added justified article text setting (#1263) by @cherishmashankar in #1263\n🐛 Bug Fixes & Minor Changes \n* Restricted mark-as-read-on-scroll to items leaving at the top (#1278) by @upla",
+    "b": [
+     0.1167,
+     0.735,
+     0.9417,
+     0.7875
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.1167,
+     0.7921,
+     0.7472,
+     0.8096
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Oct 23, 2026",
+    "b": [
+     0.7574,
+     0.7921,
+     0.9417,
+     0.8096
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0389,
+     0.8358,
+     0.9611,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Article image",
+    "b": [
+     0.0389,
+     0.8358,
+     0.9611,
+     1
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Refreshing",
+    "b": [
+     0.4759,
+     0.0904,
+     0.525,
+     0.1125
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0111,
+     0.0625,
+     0.1278,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open navigation drawer",
+    "b": [
+     0.0398,
+     0.0754,
+     0.0981,
+     0.1017
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feeder News",
+    "b": [
+     0.137,
+     0.0729,
+     0.4417,
+     0.1038
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.6407,
+     0.0625,
+     0.7574,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Search",
+    "b": [
+     0.6694,
+     0.0754,
+     0.7278,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.7574,
+     0.0625,
+     0.8741,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Filter",
+    "b": [
+     0.7861,
+     0.0754,
+     0.8444,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.8741,
+     0.0625,
+     0.9907,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Open menu",
+    "b": [
+     0.9028,
+     0.0754,
+     0.9611,
+     0.1017
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.825,
+     0.895,
+     0.9611,
+     0.9563
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Mark all as read",
+    "b": [
+     0.8639,
+     0.9125,
+     0.9222,
+     0.9388
+    ]
+   }
+  ]
+ }
+}

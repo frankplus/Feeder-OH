@@ -1,0 +1,152 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   {
+    "type": "EditText",
+    "text": "Factory sample",
+    "click": true,
+    "b": [
+     0.0389,
+     0.1321,
+     0.9611,
+     0.1933
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Feed URL",
+    "b": [
+     0.0778,
+     0.1408,
+     0.2083,
+     0.1583
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.388,
+     0.2025,
+     0.612,
+     0.255
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Search",
+    "b": [
+     0.4463,
+     0.2175,
+     0.5537,
+     0.2396
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Failed to download",
+    "b": [
+     0.0583,
+     0.2721,
+     0.35,
+     0.2942
+    ],
+    "leaf": true
+   },
+   {
+    "type": "TextView",
+    "text": "https://Factory sample",
+    "b": [
+     0.0583,
+     0.2988,
+     0.3954,
+     0.3208
+    ],
+    "leaf": true
+   },
+   {
+    "type": "TextView",
+    "text": "Invalid URL host: \"Factory sample\"",
+    "b": [
+     0.0583,
+     0.3254,
+     0.5815,
+     0.3475
+    ],
+    "leaf": true
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0583,
+     0.3525,
+     0.3602,
+     0.405
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Add anyway",
+    "b": [
+     0.1167,
+     0.3675,
+     0.3019,
+     0.3896
+    ]
+   },
+   {
+    "type": "View",
+    "click": true,
+    "b": [
+     0.0111,
+     0.0625,
+     0.1278,
+     0.115
+    ]
+   },
+   {
+    "type": "View",
+    "desc": "Go back",
+    "b": [
+     0.0398,
+     0.0754,
+     0.0981,
+     0.1017
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Add feed",
+    "b": [
+     0.137,
+     0.0729,
+     0.3463,
+     0.1038
+    ],
+    "leaf": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0.1111,
+     0.2742,
+     0.8889,
+     0.7525
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Filters",
+    "b": [
+     0.1694,
+     0.3004,
+     0.312,
+     0.3313
+    ],
+    "leaf": true
+   },
+   {
+    "type": "TextView",
+    "text": "Hides articles with titles containing any of these filters. Example filters:",
+    "b": [
+     0.1694,
+     0.34,
+     0.8306,
+     0.3842
+    ],
+    "leaf": true
+   },
+   {
+    "type": "TextView",
+    "text": "feeder feed?r fe*er",
+    "b": [
+     0.1694,
+     0.3929,
+     0.5231,
+     0.4104
+    ],
+    "leaf": true
+   },
+   {
+    "type": "EditText",
+    "click": true,
+    "b": [
+     0.1694,
+     0.6563,
+     0.8306,
+     0.7262
+    ]
+   },
+   {
+    "type": "TextView",
+    "text": "Add item",
+    "b": [
+     0.2083,
+     0.6825,
+     0.3722,
+     0.7088
+    ]
+   }
+  ]
+ }
+}

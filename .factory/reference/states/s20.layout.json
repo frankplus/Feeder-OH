@@ -1,0 +1,104 @@
+{
+ "display": {
+  "width": 1080,
+  "height": 2400
+ },
+ "tree": {
+  "type": "root",
+  "b": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "children": [
+   {
+    "type": "FrameLayout",
+    "id": "content",
+    "b": [
+     0.0259,
+     0.3438,
+     0.9741,
+     0.6833
+    ]
+   },
+   {
+    "type": "LinearLayout",
+    "id": "grant_singleton",
+    "click": true,
+    "b": [
+     0.0259,
+     0.3438,
+     0.9741,
+     0.6833
+    ]
+   },
+   {
+    "type": "LinearLayout",
+    "id": "grant_dialog",
+    "click": true,
+    "b": [
+     0.0259,
+     0.3438,
+     0.9741,
+     0.6833
+    ]
+   },
+   {
+    "type": "LinearLayout",
+    "id": "content_container",
+    "b": [
+     0.0648,
+     0.3613,
+     0.9352,
+     0.5108
+    ]
+   },
+   {
+    "type": "ImageView",
+    "id": "permission_icon",
+    "b": [
+     0.4611,
+     0.3808,
+     0.5389,
+     0.4158
+    ]
+   },
+   {
+    "type": "TextView",
+    "id": "permission_message",
+    "text": "Allow Feeder to send you notifications?",
+    "b": [
+     0.1231,
+     0.4292,
+     0.8769,
+     0.4846
+    ]
+   },
+   {
+    "type": "Button",
+    "id": "permission_allow_button",
+    "text": "Allow",
+    "click": true,
+    "b": [
+     0.1231,
+     0.5129,
+     0.8769,
+     0.5742
+    ]
+   },
+   {
+    "type": "Button",
+    "id": "permission_deny_button",
+    "text": "Don’t allow",
+    "click": true,
+    "b": [
+     0.1231,
+     0.5783,
+     0.8769,
+     0.6396
+    ]
+   }
+  ]
+ }
+}
