@@ -1,0 +1,640 @@
+{
+  "version": 1,
+  "app": "Feeder",
+  "original": {
+    "repo": "/home/francesco/Desktop/oniro/factory-apps/feeder/src/feeder",
+    "commit": "ecaad4a5aed20f8745a71569854a2605615ce942",
+    "package": "com.nononsenseapps.feeder"
+  },
+  "seeds": [
+    {
+      "ref": "activity:MainActivity",
+      "kind": "activity",
+      "label": "MainActivity (the launcher), handles VIEW",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/MainActivity.kt"
+    },
+    {
+      "ref": "activity:ManageSettingsActivity",
+      "kind": "activity",
+      "label": "ManageSettingsActivity, handles MANAGE_NETWORK_USAGE",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/ManageSettingsActivity.kt"
+    },
+    {
+      "ref": "activity:ImportOPMLFileActivity",
+      "kind": "activity",
+      "label": "ImportOPMLFileActivity, handles VIEW, SEND",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/ImportOPMLFileActivity.kt"
+    },
+    {
+      "ref": "activity:AddFeedFromShareActivity",
+      "kind": "activity",
+      "label": "AddFeedFromShareActivity, handles VIEW, SEND, SEND",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/AddFeedFromShareActivity.kt"
+    },
+    {
+      "ref": "activity:OpenLinkInDefaultActivity",
+      "kind": "activity",
+      "label": "OpenLinkInDefaultActivity",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/OpenLinkInDefaultActivity.kt"
+    },
+    {
+      "ref": "activity:FeedWidgetSettingsActivity",
+      "kind": "activity",
+      "label": "FeedWidgetSettingsActivity",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/widget/FeedWidgetSettingsActivity.kt"
+    },
+    {
+      "ref": "destination:AddFeedDestination",
+      "kind": "destination",
+      "label": "AddFeedDestination (a route of the navigation graph)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/AddFeedFromShareActivity.kt"
+    },
+    {
+      "ref": "destination:import",
+      "kind": "destination",
+      "label": "import (a route of the navigation graph)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/ImportOPMLFileActivity.kt"
+    },
+    {
+      "ref": "destination:route",
+      "kind": "destination",
+      "label": "route (a route of the navigation graph)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/navigation/NavigationDestinations.kt"
+    },
+    {
+      "ref": "destination:search",
+      "kind": "destination",
+      "label": "search (a route of the navigation graph)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/AddFeedFromShareActivity.kt"
+    },
+    {
+      "ref": "screen:ArticleScreen",
+      "kind": "screen",
+      "label": "ArticleScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/feedarticle/ArticleScreen.kt"
+    },
+    {
+      "ref": "screen:CreateFeedScreen",
+      "kind": "screen",
+      "label": "CreateFeedScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/editfeed/EditFeedScreen.kt"
+    },
+    {
+      "ref": "screen:DualSyncScreen",
+      "kind": "screen",
+      "label": "DualSyncScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:EditFeedScreen",
+      "kind": "screen",
+      "label": "EditFeedScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/editfeed/EditFeedScreen.kt"
+    },
+    {
+      "ref": "screen:FeedScreen",
+      "kind": "screen",
+      "label": "FeedScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/feed/FeedScreen.kt"
+    },
+    {
+      "ref": "screen:OpmlImportScreen",
+      "kind": "screen",
+      "label": "OpmlImportScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/ompl/OpmlImportScreen.kt"
+    },
+    {
+      "ref": "screen:RegisterScreen",
+      "kind": "screen",
+      "label": "RegisterScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/navigation/NavigationDestinations.kt"
+    },
+    {
+      "ref": "screen:SearchFeedScreen",
+      "kind": "screen",
+      "label": "SearchFeedScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/searchfeed/SearchFeedScreen.kt"
+    },
+    {
+      "ref": "screen:SettingsScreen",
+      "kind": "screen",
+      "label": "SettingsScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/Settings.kt"
+    },
+    {
+      "ref": "screen:SyncAddNewDeviceScreen",
+      "kind": "screen",
+      "label": "SyncAddNewDeviceScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:SyncDeviceListScreen",
+      "kind": "screen",
+      "label": "SyncDeviceListScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:SyncJoinScreen",
+      "kind": "screen",
+      "label": "SyncJoinScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:SyncScreen",
+      "kind": "screen",
+      "label": "SyncScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:SyncSetupScreen",
+      "kind": "screen",
+      "label": "SyncSetupScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/sync/SyncScreen.kt"
+    },
+    {
+      "ref": "screen:TextSettingsDualPane",
+      "kind": "screen",
+      "label": "TextSettingsDualPane (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/TextSettings.kt"
+    },
+    {
+      "ref": "screen:TextSettingsScreen",
+      "kind": "screen",
+      "label": "TextSettingsScreen (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/TextSettings.kt"
+    },
+    {
+      "ref": "screen:TextSettingsSinglePane",
+      "kind": "screen",
+      "label": "TextSettingsSinglePane (a Compose screen)",
+      "file": "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/TextSettings.kt"
+    },
+    {
+      "ref": "service:ReadAloudService",
+      "kind": "service",
+      "label": "ReadAloudService (a service: work without a screen)"
+    },
+    {
+      "ref": "service:FeederJobService",
+      "kind": "service",
+      "label": "FeederJobService (a service: work without a screen)"
+    },
+    {
+      "ref": "permission:files",
+      "kind": "permission",
+      "label": "reads or writes the user's files and media (READ_EXTERNAL_STORAGE)"
+    },
+    {
+      "ref": "permission:notifications",
+      "kind": "permission",
+      "label": "posts notifications (POST_NOTIFICATIONS)"
+    },
+    {
+      "ref": "permission:background",
+      "kind": "permission",
+      "label": "keeps working while it is not on screen (FOREGROUND_SERVICE)"
+    },
+    {
+      "ref": "permission:boot",
+      "kind": "permission",
+      "label": "starts when the device starts (RECEIVE_BOOT_COMPLETED)"
+    },
+    {
+      "ref": "capability:Share intent",
+      "kind": "capability",
+      "label": "Share intent: the platform has only a partial equivalent (@ohos.app.ability.Want / systemShare). Receiving ACTION_SEND maps to a Want skill; sharing out via systemShare on newer APIs."
+    },
+    {
+      "ref": "doc:README.md#features/offline-reading",
+      "kind": "doc",
+      "label": "Offline reading (README.md, Features)",
+      "file": "README.md"
+    },
+    {
+      "ref": "doc:README.md#features/notification-support",
+      "kind": "doc",
+      "label": "Notification support (README.md, Features)",
+      "file": "README.md"
+    },
+    {
+      "ref": "doc:README.md#features/opml-import-export",
+      "kind": "doc",
+      "label": "OPML import/export (README.md, Features)",
+      "file": "README.md"
+    },
+    {
+      "ref": "doc:README.md#features/material-design",
+      "kind": "doc",
+      "label": "Material Design (README.md, Features)",
+      "file": "README.md"
+    }
+  ],
+  "dismissed": [],
+  "rows": [
+    {
+      "id": "feed-list",
+      "title": "Feed list in the navigation drawer, with tags and unread counts",
+      "group": "Feeds",
+      "refs": [
+        "activity:MainActivity",
+        "destination:route"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "The app's home: the drawer lists every feed grouped under its tags, each with an unread count, and selecting one shows its articles. In scope per the brief.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.197Z"
+      },
+      "slice": 1,
+      "look": true
+    },
+    {
+      "id": "add-feed",
+      "title": "Add a feed by its URL (search and result list)",
+      "group": "Feeds",
+      "refs": [
+        "screen:CreateFeedScreen",
+        "screen:SearchFeedScreen",
+        "destination:AddFeedDestination",
+        "destination:search",
+        "activity:AddFeedFromShareActivity",
+        "capability:Share intent"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "A search field for a feed or site URL, a result list of what was parsed, and confirming it adds the feed; also reached from a link shared into Feeder. In scope per the brief (search by URL and the result list).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.198Z"
+      },
+      "slice": 1
+    },
+    {
+      "id": "article-list",
+      "title": "Article list: cards, read and unread, mark all read, swipe",
+      "group": "Reading",
+      "refs": [
+        "screen:FeedScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "The articles of the selected feed or tag as cards: image, title, summary, unread marker, tap to read, mark-all-read, and swipe to mark read. In scope per the brief.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.198Z"
+      },
+      "slice": 1,
+      "look": true
+    },
+    {
+      "id": "reader",
+      "title": "Reader: render the article, open it in a browser, share it",
+      "group": "Reading",
+      "refs": [
+        "screen:ArticleScreen",
+        "activity:OpenLinkInDefaultActivity"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "The article view renders its HTML as the original does (text, images, links, lists, block quotes) and opens the original in a browser or custom tab and shares it. In scope per the brief.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.198Z"
+      },
+      "slice": 1,
+      "look": true
+    },
+    {
+      "id": "sync",
+      "title": "Sync feeds on pull-to-refresh and on a schedule",
+      "group": "Sync",
+      "refs": [
+        "service:FeederJobService",
+        "permission:background",
+        "permission:boot"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Refreshes every feed by hand and on a schedule, and again after the device boots. In scope per the brief (background sync on a schedule and on pull-to-refresh).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.198Z"
+      },
+      "slice": 1
+    },
+    {
+      "id": "offline-reading",
+      "title": "Read articles offline",
+      "group": "Reading",
+      "refs": [
+        "doc:README.md#features/offline-reading"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Articles are stored locally and stay readable with no network. In scope: the app is offline-first.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.198Z"
+      },
+      "slice": 1
+    },
+    {
+      "id": "manage-feed",
+      "title": "Edit and delete a feed",
+      "group": "Feeds",
+      "refs": [
+        "screen:EditFeedScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Rename a feed, set its tag and per-feed options (notify, open with, fetch images, block/allow rules) and delete it. In scope per the brief (editing and deleting feeds).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 2
+    },
+    {
+      "id": "opml",
+      "title": "Import and export feeds as OPML",
+      "group": "Import & export",
+      "refs": [
+        "screen:OpmlImportScreen",
+        "activity:ImportOPMLFileActivity",
+        "destination:import",
+        "permission:files",
+        "doc:README.md#features/opml-import-export"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Imports feeds, tags, per-feed options and the blocklist from an OPML file and exports the same, round-tripping with the original. In scope per the brief (OPML import and export).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 2
+    },
+    {
+      "id": "bookmarks",
+      "title": "Save articles and read them later",
+      "group": "Reading",
+      "refs": [],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Toggles a saved flag on an article and reads the saved ones from the drawer. In scope per the brief (bookmarks, saved articles).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 3
+    },
+    {
+      "id": "list-display",
+      "title": "Article-list display options",
+      "group": "Reading",
+      "refs": [
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "How the list looks and behaves: card style, thumbnails, images only on Wi-Fi, max lines, titles only, reading time, mark-read-on-scroll, the floating button, paging. In scope per the brief (cards and its display options).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 3
+    },
+    {
+      "id": "text-settings",
+      "title": "Reader text settings: size, font, justification",
+      "group": "Reading",
+      "refs": [
+        "screen:TextSettingsScreen",
+        "screen:TextSettingsDualPane",
+        "screen:TextSettingsSinglePane",
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Text scale, font family and justification for the article and its preview. In scope per the brief (text settings).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 3
+    },
+    {
+      "id": "reader-options",
+      "title": "Reader options: open articles and links with, adjacent articles, audio player",
+      "group": "Reading",
+      "refs": [
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Where the reader opens (in the app, a custom tab or the default browser), opening the next/previous article and the in-app audio player. In scope per the brief (open in a browser or custom tab).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 3
+    },
+    {
+      "id": "appearance",
+      "title": "Theme: light, dark, system and dynamic colour",
+      "group": "Settings",
+      "refs": [
+        "activity:ManageSettingsActivity",
+        "doc:README.md#features/material-design",
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "The theme and dark-theme choices and Material You dynamic colour. In scope per the brief (theme, dark theme).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 4
+    },
+    {
+      "id": "sync-settings",
+      "title": "Sync preferences: on resume, Wi-Fi, charging, frequency",
+      "group": "Settings",
+      "refs": [
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "When sync runs: on resume, only on Wi-Fi, only while charging and how often. In scope per the brief (sync frequency, only on Wi-Fi).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 4
+    },
+    {
+      "id": "sort-and-limits",
+      "title": "Sort order and max items per feed",
+      "group": "Settings",
+      "refs": [
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "The order of the article list and how many items a feed keeps. In scope per the brief (sort, max items per feed).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 4
+    },
+    {
+      "id": "blocklist",
+      "title": "Blocklist: filter articles by rule",
+      "group": "Settings",
+      "refs": [
+        "screen:SettingsScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "Regular-expression block and allow rules that hide articles, applied to summaries and links too. In scope per the brief (blocklist).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 4
+    },
+    {
+      "id": "notifications",
+      "title": "New-article notifications per feed",
+      "group": "Notifications",
+      "refs": [
+        "permission:notifications",
+        "doc:README.md#features/notification-support"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "in",
+        "reason": "A notification when a feed has new articles, enabled per feed, with the notification permission. In scope per the brief (new-article notifications per feed).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      },
+      "slice": 5
+    },
+    {
+      "id": "feeder-sync",
+      "title": "Cross-device sync (Feeder Sync)",
+      "group": "Sync",
+      "refs": [
+        "screen:SyncScreen",
+        "screen:DualSyncScreen",
+        "screen:RegisterScreen",
+        "screen:SyncAddNewDeviceScreen",
+        "screen:SyncDeviceListScreen",
+        "screen:SyncJoinScreen",
+        "screen:SyncSetupScreen"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: the experimental self-hosted sync backend (subscriptions, read status, devices).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    },
+    {
+      "id": "read-aloud",
+      "title": "Read articles aloud (text to speech)",
+      "group": "Reading",
+      "refs": [
+        "service:ReadAloudService"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: read aloud (text to speech).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    },
+    {
+      "id": "widget",
+      "title": "Home-screen widget and its settings",
+      "group": "Widget",
+      "refs": [
+        "activity:FeedWidgetSettingsActivity"
+      ],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: the home-screen widget.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    },
+    {
+      "id": "ai-summaries",
+      "title": "Article summaries and translation by OpenAI",
+      "group": "AI",
+      "refs": [],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: the opt-in OpenAI summarisation and translation (openai/).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    },
+    {
+      "id": "local-translation",
+      "title": "Translate articles on device",
+      "group": "AI",
+      "refs": [],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: local translation.",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    },
+    {
+      "id": "full-text",
+      "title": "Fetch and read the full article text",
+      "group": "Reading",
+      "refs": [],
+      "files": [],
+      "without": [],
+      "proposed": {
+        "status": "later",
+        "reason": "Out of scope for now per the brief: the readability full-text extraction (model/FullTextParser).",
+        "by": "agent",
+        "at": "2026-12-17T17:27:54.199Z"
+      }
+    }
+  ]
+}
