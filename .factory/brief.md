@@ -4,9 +4,10 @@ Port of **Feeder** 2.26.0 (spacecowboy/Feeder) to OpenHarmony, bundle `com.oniro
 The release the port is made from: git tag `2.26.0`, commit `ecaad4a`, F-Droid build
 `app-fdroid-release.apk`, package `com.nononsenseapps.feeder`.
 
-**Slices 1 (core reading), 2 (feeds & OPML), 3 (saved & reading comfort) and 4 (settings) are built and
-verified.** `factory verify --device GS6EVCTU800927` last passed 2026-12-18 (nothing failed: 61/61 flows — 53
-F-points and 8 route walks, 30/30 unit tests). Slice 5 (notifications) is the next session's.
+**All five slices are built and verified; the port is feature complete for the scope.** `factory verify
+--device GS6EVCTU800927` last passed 2026-12-18 (nothing failed: 63/63 flows — 55 F-points and 8 route walks,
+33/33 unit tests, 7 suites). `factory scope` shows 17/17 in-scope features accounted, 6 later.
+`factory review judge --screens Settings` then passed with 0 findings (V13, the missing Notify row, is fixed).
 
 ## Where things live
 - **Original checkout** (read-only, never change): `/home/francesco/Desktop/oniro/factory-apps/feeder/src/feeder`.
@@ -177,19 +178,45 @@ Later (out of the port for now): `feeder-sync`, `ai-summaries`, `local-translati
   fresh store; the OPML settings round trip). 30/30 pass.
 - **Judge V13** (the "Notify for new items" row) is slice 5's; asked Q5, default "left out until slice 5".
 
-## What the next session does (slice 5: notifications)
-1. `factory scope brief --slice 5`, `factory spec guide`, `factory lessons`.
-2. **notifications**: a notification when a feed has new articles, enabled per feed, with the notification
-   permission. The `Feed` entity already has `notify` (per-feed), the Edit-feed screen already offers it, and
-   the original's Settings has the "Notify for new items" row (V13) — that row, the permission prompt and the
-   per-feed toggles are slice 5's. `notifications` must name the part `doc:README.md#features/notification-support`.
-3. The row V13 wants goes **right after "Preferred dark theme"**, before the "Block list" header: a switch row
-   `settings_notify` with the hint "Permission must be granted before notifications can be enabled." under it.
-4. Ask for the notification permission where the original does (the recorded s10 is the permission prompt itself).
-   On OpenHarmony that is `notificationManager.requestEnableNotification` (or the `ohos.permission.NOTIFICATION_CONTROLLER`
-   route); check what the platform offers before building. The walker allows a system prompt.
-5. Verify with `--screens Settings` first, then the whole run. Commit signed off
-   `Signed-off-by: Francesco Pham <francesco.pham1@h-partners.com>`, no agent trailers.
+## What slice 5 built (all under `entry/src/main/ets/`, committed, verified)
+- **Spec**: **55 F-points**. Slice 5's: **F54** (given seed) — the Settings "Notify for new items" row asks for
+  the permission and opens the per-feed list where a feed can be turned on, and the choice survives a relaunch;
+  it names the part `doc:README.md#features/notification-support`. **F55** (given seed) — turning a feed's
+  notifications on and syncing posts a notification the device holds (`system notifications`, pattern the feed
+  title).
+- **`model/Notifications.ets`** (new) — a port of `model/RssNotifications.kt`: `notificationsEnabled()`
+  (`isNotificationEnabledSync`), `requestNotifications(ctx)` (`requestEnableNotification`), and
+  `publishArticleNotification(item)` (a `NotificationRequest` with the article title, the feed title as text and
+  **as the label** — `anm dump` reports the label, which is how the F-point's pattern matches). Pure helpers
+  `notificationIdFor` (a stable positive id, so a re-notify replaces), `notificationTitle` (title, else link),
+  `notificationText` (the feed title); unit-tested.
+- **`FeedStore`** — DB **v4**: an `items.notified` column (`addItemNotifyColumn` migrates a v3 DB). New:
+  `setFeedNotify`, private `feedsToNotify` (`notify = 1`) and `itemsToNotify` (unread, `notified = 0`,
+  `blocked = 0`), `markNotified`, and **`notifyNewArticles()`**, which posts one notification per item and marks
+  them notified (logs `notified N new articles` / `notify skipped: …`). `syncAll` calls it after `sync finished`,
+  so **every** sync path notifies (pull-to-refresh, menu, on start, the work job, OPML import). `markRead` and
+  `markAllRead` now also set `notified = 1` (the original settles a notification when the article is read).
+- **`screens/SettingsPage.ets`** — the row `settings_notify` ("Notify for new items", subtitle
+  `settings_notify_hint`) right after "Preferred dark theme", before the "Block list" header, exactly as s10.
+  Tapping it asks for the permission when it is off and then opens the per-feed `ContentDialog` (title
+  `notify_for_new_items`, switches `notify_feed_<i>`, OK `notify_ok`). The subtitle is the permission hint when
+  notifications cannot arrive (permission off **or no feed set to notify**), else the notify feeds' titles (≤3 +
+  "…"), as the original. New state `notificationsOn`, `notifyFeeds`, `notifyShown`.
+- **Strings**: `explanation_permission_notifications` = "Permission must be granted before notifications can be
+  enabled." (verbatim from the original).
+- **Unit tests**: `ohosTest/ets/test/model/Notifications.test.ets` — `notificationIdFor` stable/distinct/positive,
+  `notificationTitle` falls back to the link, `notificationText`. 33/33 pass.
+- **Judge**: `factory review judge --screens Settings` → **0 findings** (V13 fixed).
+
+## If a later session picks this up
+The port is done for the scope. What is left is the six "later" rows; none has a stub (nothing to remove). The
+one thing to know before re-verifying: notification permission on the phone is per-bundle and **survives
+reinstalls and `bm clean`**. On a fresh install the first `settings_notify` tap shows the system dialog and the
+walker taps **Allow** (proved: `fpoint-F54.s0.recover.flow.json` is the "Allow" tap); once granted, later runs
+open the dialog directly. If it must be reset, `hdc -t GS6EVCTU800927 shell "anm setting -e
+com.oniro.factory.feeder:20010087:0"` (uid 20010087; get it from `bm dump -n com.oniro.factory.feeder`) disables
+it — but after that `requestEnableNotification` throws `1600004` and cannot re-ask, so re-enable with `:1`, or
+uninstall the app (a fresh install asks again).
 
 ## The look
 `factory look derive` → `.factory/look.json`: accent `#0B8043`; type.display 28, type.title 22, type.body 16,
@@ -323,6 +350,33 @@ so the judge has nothing to compare them with — they were judged only by the d
 - A whole `factory verify` (61 flows + 8 route walks + 30 unit tests) took ~22 min here; `--screens Settings`
   (17 flows) took ~14 min; `--only F13` ~45 s.
 
+## Factory and device notes learned in slice 5
+- **The walker grants a system prompt by itself**, by tapping a `Button` whose text is `Allow` in another
+  bundle's window (or under a `UIExtensionComponent`). On this phone the locale is `en-Latn-GB`, so the
+  notification dialog's button says "Allow" and it works: F54's run wrote
+  `fpoint-F54.s0.recover.flow.json` with the tap at `fx 0.723, fy 0.609`. The app must have called
+  `requestEnableNotification` **from the UI** (a `UIAbilityContext`); the work ability cannot ask.
+- **`requestEnableNotification` is one-shot**: after the user (or `anm setting -e …:0`) refuses, it throws
+  `1600004` and will not show the dialog again. The app therefore **opens the per-feed dialog whether the
+  request succeeded or not**, so the flow can go on; enable out-of-band with `anm setting -e
+  <bundle>:<uid>:1` (or uninstall) when a run needs the permission and the prompt is gone.
+- **`notificationManager.publish` needs no declared permission**; the enable state is per bundle and **survives
+  reinstalls and `bm clean -d`**. `notificationManager.isNotificationEnabledSync()` reads it with no context.
+- **`anm dump -A -b <bundle>` is the device query and it prints only `Id`, `Label`, `SlotType`, `DeliveryTime`**
+  (not the title or text): to let a `system notifications` observation find one notification, set its
+  `NotificationRequest.label` to the text the pattern matches (the port uses the feed title). The entry line is
+  `notification <id>: slot <n>, delivered <time>, label "<label>"`.
+- **`wantAgent` types cross modules**: `@kit.AbilityKit`'s `wantAgent` returns `@ohos.app.ability.wantAgent`'s
+  types, but `NotificationRequest.wantAgent` takes `@ohos.wantAgent`'s; `factory check` failed the assignment.
+  The port leaves the notification without a wantAgent (dropped from `Notifications.ets`); add one with
+  `import wantAgent from '@ohos.wantAgent'` if a tappable notification is wanted.
+- **Settings' s10 comparison**: the port now pairs the "Notify for new items" row and the permission hint
+  (Settings vs s10 rose 0.29 → 0.35). Because the hint is shown whenever no feed is set to notify, the pair holds
+  even on a device whose notification permission is already granted; only "Upon app start" and the kit's
+  "Go back" stay unpaired (the latter for every screen).
+- A whole `factory verify` here was **63 flows + 8 route walks + 33 unit tests in ~20 min**; `--only F54,F55`
+  ~7 min (includes the seed); `--only F55` ~4 min.
+
 ## Open items and decisions (with their reasons, for whoever comes next)
 - **Q2 (open, default applies)**: the original's own "Feeder News" first-run feed is **not** added — its live
   articles would break the fixed-data flows. Built on: no Feeder News.
@@ -334,9 +388,8 @@ so the judge has nothing to compare them with — they were judged only by the d
   `files/feeder-export.opml` in the app's own storage (the screen, that field and `opml_import` are what F27/F28
   drive — a system file picker cannot be replayed by the walker). Meanwhile: the URL field and the file in app
   storage stay.
-- **Q5 (asked in slice 4, default applies)**: judge **V13** wants the original's "Notify for new items" row after
-  "Preferred dark theme". That row is the notifications feature (slice 5), which the scope says to leave out.
-  Built on: the row stays out until slice 5.
+- **Q5 (asked in slice 4, now done)**: judge **V13** wanted the original's "Notify for new items" row after
+  "Preferred dark theme". Slice 5 built it; the judge re-looked at Settings and found **0 findings**.
 - **Left out of slice 4 (deliberately)**: the original's **preferred dark theme** (Black vs Dark) and **Dynamic
   colors** are stored and shown, but OpenHarmony has no Material You and no black-vs-dark palette, so neither
   repaints the app — the theme (System/Day/Night/E Ink) is the one that changes the look. The original's
@@ -357,10 +410,11 @@ so the judge has nothing to compare them with — they were judged only by the d
   home-screen widget, read-aloud, translation, OpenAI and Feeder Sync stay out (their slices).
 - **Settings and its recorded state**: `s10` is the original's *whole* Settings screen (theme, dynamic colour,
   dark theme, notifications, block list, text, sync, article list, reader, image loading, TTS, OpenAI). Slice 4
-  added the theme/dynamic/dark, block list and syncing groups, so the port now matches s10 except the
-  "Notify for new items" row (V13, slice 5). `s10` stays in the Settings `source.states`.
-- **Open judge finding that should stay** (asked, Q3): V9, the search icon; (asked, Q5): V13, the notifications
-  row. **Non-blocking check finding**: the kit AppBar's leading buttons (`open_drawer`, `nav_back`) show no
+  added the theme/dynamic/dark, block list and syncing groups, slice 5 the "Notify for new items" row (V13), so
+  the port now matches s10 as far as the port's features go (TTS and OpenAI stay out). `s10` stays in the
+  Settings `source.states`.
+- **Open judge finding that should stay** (asked, Q3): V9, the search icon. V13 (the notifications row) is
+  fixed in slice 5. **Non-blocking check finding**: the kit AppBar's leading buttons (`open_drawer`, `nav_back`) show no
   accessibility text the layout tree can see (labels 0.43) — the kit sets `accessibilityText`, so it is the
   platform's/kit's part, not a screen's.
 - **Not fixed here**: the ArticleWeb page is the article's own page, so its colours are the page's, not the
