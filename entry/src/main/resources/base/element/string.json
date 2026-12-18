@@ -349,6 +349,10 @@
       "value": "Notify for new items"
     },
     {
+      "name": "explanation_permission_notifications",
+      "value": "Permission must be granted before notifications can be enabled."
+    },
+    {
       "name": "generate_extra_unique_ids",
       "value": "Generate extra unique IDs"
     },

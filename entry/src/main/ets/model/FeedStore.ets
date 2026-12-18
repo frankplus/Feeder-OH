@@ -16,6 +16,7 @@ import { httpGet } from './Http';
 import { looksLikeHtml } from './XmlDom';
 import { OpmlFeed, ParsedOpml, parseOpml, writeOpml } from './Opml';
 import { scheduleSync } from './SyncScheduler';
+import { notificationsEnabled, NotifyItem, publishArticleNotification } from './Notifications';
 import { sharedPreferences } from './Prefs';
 import { SettingsStore, SORT_OLDEST_FIRST } from './SettingsStore';
 import { matchesAny } from './Glob';
@@ -63,7 +64,8 @@ export class FeedStore {
           'summary TEXT DEFAULT \'\', image TEXT DEFAULT \'\', author TEXT DEFAULT \'\', ' +
           'datePublished INTEGER DEFAULT 0, dateModified INTEGER DEFAULT 0, tags TEXT DEFAULT \'\', ' +
           'attachments TEXT DEFAULT \'\', read INTEGER DEFAULT 0, bookmarked INTEGER DEFAULT 0, ' +
-          'hasFeedImage INTEGER DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0)');
+          'hasFeedImage INTEGER DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0, ' +
+          'notified INTEGER NOT NULL DEFAULT 0)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_feed ON items(feedId)');
         await db.executeSql('CREATE INDEX IF NOT EXISTS items_date ON items(datePublished)');
         // A database from an earlier build keeps its rows: add the per-feed option columns it lacks.
@@ -74,6 +76,11 @@ export class FeedStore {
         // The blocklist marks an article hidden instead of deleting it, as the original does.
         await this.addItemColumns(db);
         db.version = 3;
+      }
+      if (db.version < 4) {
+        // The notified flag keeps an article from being announced twice (the original's notified column).
+        await this.addItemNotifyColumn(db);
+        db.version = 4;
       }
       this.store = db;
       // The reading settings live in the same preferences file as the blocklist; open them before the first page.
@@ -107,6 +114,15 @@ export class FeedStore {
   private async addItemColumns(db: relationalStore.RdbStore): Promise<void> {
     try {
       await db.executeSql('ALTER TABLE items ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
+    } catch (e) {
+      // Already present in a database this build created.
+    }
+  }
+
+  /** Adds the notified column an earlier database lacks; a column that is already there is left alone. */
+  private async addItemNotifyColumn(db: relationalStore.RdbStore): Promise<void> {
+    try {
+      await db.executeSql('ALTER TABLE items ADD COLUMN notified INTEGER NOT NULL DEFAULT 0');
     } catch (e) {
       // Already present in a database this build created.
     }
@@ -290,16 +306,21 @@ export class FeedStore {
   }
 
   async markRead(id: string, read: boolean): Promise<void> {
-    await this.db().executeSql('UPDATE items SET read = ? WHERE id = ?', [read ? 1 : 0, id]);
+    // Reading an article also settles its notification, as the original does (markAsRead sets read_time and notified).
+    if (read) {
+      await this.db().executeSql('UPDATE items SET read = 1, notified = 1 WHERE id = ?', [id]);
+    } else {
+      await this.db().executeSql('UPDATE items SET read = 0 WHERE id = ?', [id]);
+    }
   }
 
   async markAllRead(feedId: string, tag: string): Promise<void> {
     if (feedId !== '') {
-      await this.db().executeSql('UPDATE items SET read = 1 WHERE feedId = ?', [feedId]);
+      await this.db().executeSql('UPDATE items SET read = 1, notified = 1 WHERE feedId = ?', [feedId]);
     } else if (tag !== '') {
-      await this.db().executeSql('UPDATE items SET read = 1 WHERE feedId IN (SELECT id FROM feeds WHERE tag = ?)', [tag]);
+      await this.db().executeSql('UPDATE items SET read = 1, notified = 1 WHERE feedId IN (SELECT id FROM feeds WHERE tag = ?)', [tag]);
     } else {
-      await this.db().executeSql('UPDATE items SET read = 1');
+      await this.db().executeSql('UPDATE items SET read = 1, notified = 1');
     }
   }
 
@@ -316,6 +337,87 @@ export class FeedStore {
   /** How many articles are saved. */
   async savedCount(): Promise<number> {
     return this.count('SELECT COUNT(*) FROM items WHERE bookmarked = 1', []);
+  }
+
+  // New-article notifications
+
+  /** Turns one feed's new-article notifications on or off (the original's FeedDao.setNotify). */
+  async setFeedNotify(feedId: string, notify: boolean): Promise<void> {
+    await this.db().executeSql('UPDATE feeds SET notify = ? WHERE id = ?', [notify ? 1 : 0, feedId]);
+  }
+
+  /** The feeds the user asked to be notified about (the original's loadFeedIdsToNotify). */
+  private async feedsToNotify(): Promise<Feed[]> {
+    return this.queryFeeds('SELECT ' + FEED_COLUMNS + ' FROM feeds WHERE notify = 1', []);
+  }
+
+  /** The unread articles of those feeds that have not been notified yet (the original's loadItemsToNotify). */
+  private async itemsToNotify(feeds: Feed[]): Promise<NotifyItem[]> {
+    if (feeds.length === 0) {
+      return [];
+    }
+    const titles = new Map<string, string>();
+    const ids: string[] = [];
+    for (const f of feeds) {
+      ids.push(f.id);
+      titles.set(f.id, f.title);
+    }
+    const placeholders: string = ids.map(() => '?').join(', ');
+    const rs = await this.db().querySql(
+      'SELECT id, title, url, feedId FROM items WHERE feedId IN (' + placeholders + ') ' +
+      'AND notified = 0 AND read = 0 AND blocked = 0 ORDER BY datePublished DESC',
+      ids);
+    const out: NotifyItem[] = [];
+    try {
+      while (rs.goToNextRow()) {
+        const feedId: string = rs.getString(rs.getColumnIndex('feedId'));
+        out.push({
+          id: rs.getString(rs.getColumnIndex('id')),
+          title: rs.getString(rs.getColumnIndex('title')),
+          url: rs.getString(rs.getColumnIndex('url')),
+          feedId: feedId,
+          feedTitle: titles.get(feedId) ?? ''
+        });
+      }
+    } finally {
+      rs.close();
+    }
+    return out;
+  }
+
+  private async markNotified(ids: string[]): Promise<void> {
+    for (const id of ids) {
+      await this.db().executeSql('UPDATE items SET notified = 1 WHERE id = ?', [id]);
+    }
+  }
+
+  /**
+   * After a sync, posts a notification for every unread, not-yet-notified article of the feeds the user asked
+   * to be notified about, then marks them notified so the next sync does not repeat them (the original's
+   * notify() at the end of RssSyncJob). Does nothing when notifications are not enabled.
+   */
+  async notifyNewArticles(): Promise<number> {
+    if (!notificationsEnabled()) {
+      hilog.info(0x0001, TAG, 'notify skipped: notifications are disabled');
+      return 0;
+    }
+    const feeds: Feed[] = await this.feedsToNotify();
+    const items: NotifyItem[] = await this.itemsToNotify(feeds);
+    if (items.length === 0) {
+      return 0;
+    }
+    let posted: number = 0;
+    for (const item of items) {
+      try {
+        await publishArticleNotification(item);
+        posted++;
+      } catch (e) {
+        hilog.warn(0x0001, TAG, 'publish failed: %{public}s', JSON.stringify(e));
+      }
+    }
+    await this.markNotified(items.map((i: NotifyItem) => i.id));
+    hilog.info(0x0001, TAG, 'notified %{public}d new articles', posted);
+    return posted;
   }
 
   // Fetching and parsing
@@ -512,6 +614,11 @@ export class FeedStore {
       }
     }
     hilog.info(0x0001, TAG, 'sync finished: %{public}d feeds', ok);
+    try {
+      await this.notifyNewArticles();
+    } catch (e) {
+      hilog.warn(0x0001, TAG, 'notify failed: %{public}s', JSON.stringify(e));
+    }
     return ok;
   }
 

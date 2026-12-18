@@ -3,6 +3,7 @@ import AbilitySuite from './Ability.test';
 import IndexSuite from './Index.test';
 import model_FeedParserSuite from './model/FeedParser.test';
 import model_GlobSuite from './model/Glob.test';
+import model_NotificationsSuite from './model/Notifications.test';
 import model_OpmlSuite from './model/Opml.test';
 import model_SettingsSuite from './model/Settings.test';
 
@@ -11,6 +12,7 @@ export default function testsuite() {
   IndexSuite();
   model_FeedParserSuite();
   model_GlobSuite();
+  model_NotificationsSuite();
   model_OpmlSuite();
   model_SettingsSuite();
 }

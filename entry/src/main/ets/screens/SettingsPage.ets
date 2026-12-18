@@ -15,6 +15,8 @@ import {
 } from '../model/SettingsStore';
 import { applyTheme } from '../model/ThemeMode';
 import { FeedStore } from '../model/FeedStore';
+import { Feed } from '../model/Feed';
+import { notificationsEnabled, requestNotifications } from '../model/Notifications';
 import { rescheduleSync } from '../model/SyncScheduler';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -46,6 +48,9 @@ export struct SettingsPage {
   @Local filterInput: string = '';
   @Local filters: string[] = [];
   @Local errorShown: boolean = false;
+  @Local notificationsOn: boolean = false;
+  @Local notifyFeeds: Feed[] = [];
+  @Local notifyShown: boolean = false;
   private settingsStore: SettingsStore = SettingsStore.getInstance();
   private store: FeedStore = FeedStore.getInstance();
 
@@ -55,10 +60,17 @@ export struct SettingsPage {
 
   private load(): void {
     this.settings = this.settingsStore.get();
+    this.notificationsOn = notificationsEnabled();
     this.store.blocklist().then((patterns: string[]) => {
       this.filters = patterns;
     }).catch((e: Object) => {
       hilog.warn(0x0001, TAG, 'blocklist read failed: %{public}s', JSON.stringify(e));
+      this.errorShown = true;
+    });
+    this.store.listFeeds().then((feeds: Feed[]) => {
+      this.notifyFeeds = feeds;
+    }).catch((e: Object) => {
+      hilog.warn(0x0001, TAG, 'feeds read failed: %{public}s', JSON.stringify(e));
       this.errorShown = true;
     });
   }
@@ -495,6 +507,15 @@ export struct SettingsPage {
         }
       })
 
+      // New-article notifications: the original's NotificationsSetting, right after the dark theme.
+      ListRow({
+        title: $r('app.string.notify_for_new_items'), subtitle: this.notifySubtitle(), chevron: true,
+        eid: 'settings_notify', subtitleId: 'settings_notify_hint',
+        onTap: () => {
+          this.openNotifications();
+        }
+      })
+
       SectionHeader({ title: $r('app.string.block_list') })
       ListRow({
         title: $r('app.string.filters'),
@@ -734,6 +755,59 @@ export struct SettingsPage {
     });
   }
 
+  /**
+   * The notification row's second line, as the original shows it: the permission hint while notifications cannot
+   * arrive (the permission is off, or no feed is set to notify), else the titles of the feeds that are set to
+   * notify (at most three, as the original).
+   */
+  private notifySubtitle(): ResourceStr {
+    const names: string[] = [];
+    for (const f of this.notifyFeeds) {
+      if (f.notify) {
+        names.push(f.title);
+      }
+    }
+    if (!this.notificationsOn || names.length === 0) {
+      return $r('app.string.explanation_permission_notifications');
+    }
+    const shown: string = names.slice(0, 3).join(', ');
+    return names.length > 3 ? shown + '\u2026' : shown;
+  }
+
+  /**
+   * Opens the per-feed notification choice. When notifications are not enabled the app asks for them first,
+   * where the original requests POST_NOTIFICATIONS; the choice is then shown either way, so it can be made
+   * before the permission is granted.
+   */
+  private openNotifications(): void {
+    if (notificationsEnabled()) {
+      this.notificationsOn = true;
+      this.notifyShown = true;
+      return;
+    }
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    requestNotifications(ctx).then((on: boolean) => {
+      this.notificationsOn = on;
+      this.notifyShown = true;
+    }).catch((e: Object) => {
+      hilog.warn(0x0001, TAG, 'requesting notifications failed: %{public}s', JSON.stringify(e));
+      this.notifyShown = true;
+    });
+  }
+
+  /** Turns one feed's new-article notifications on or off and keeps the choice. */
+  private toggleFeedNotify(feedId: string, on: boolean): void {
+    for (const f of this.notifyFeeds) {
+      if (f.id === feedId) {
+        f.notify = on;
+      }
+    }
+    this.store.setFeedNotify(feedId, on).catch((e: Object) => {
+      hilog.warn(0x0001, TAG, 'saving the notify choice failed: %{public}s', JSON.stringify(e));
+      this.errorShown = true;
+    });
+  }
+
   /** The blocklist dialog: what the filters do, the example, the filters with a delete each, and a field to add one. */
   @Builder
   filtersDialog() {
@@ -770,6 +844,25 @@ export struct SettingsPage {
           this.filterInput = v;
         }
       })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  /** The per-feed notification choice, as the original's FeedNotificationsDialog: one feed per row, with a switch. */
+  @Builder
+  notifyDialog() {
+    Column({ space: Space.s }) {
+      ForEach(this.notifyFeeds, (feed: Feed, i: number) => {
+        ToggleRow({
+          title: feed.title,
+          isOn: feed.notify,
+          eid: 'notify_feed_' + i,
+          onChange: (on: boolean) => {
+            this.toggleFeedNotify(feed.id, on);
+          }
+        })
+      }, (feed: Feed, i: number) => i + '_' + feed.id)
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -826,6 +919,25 @@ export struct SettingsPage {
           },
           content: () => {
             this.filtersDialog();
+          }
+        })
+
+        ContentDialog({
+          shown: this.notifyShown,
+          title: $r('app.string.notify_for_new_items'),
+          confirmLabel: $r('app.string.kit_ok'),
+          confirmId: 'notify_ok',
+          showCancel: false,
+          eid: 'notify_dialog',
+          onConfirm: () => {
+            this.notifyShown = false;
+            this.load();
+          },
+          onClose: () => {
+            this.notifyShown = false;
+          },
+          content: () => {
+            this.notifyDialog();
           }
         })
 

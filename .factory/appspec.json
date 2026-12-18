@@ -2300,6 +2300,106 @@
           "gone": true
         }
       ]
+    },
+    {
+      "id": "F54",
+      "screen": "Settings",
+      "feature": "notifications",
+      "parts": [
+        "doc:README.md#features/notification-support"
+      ],
+      "given": "seed",
+      "description": "The Settings screen offers Notify for new items: tapping it asks for the notification permission and then lists the feeds, where one can be turned on, and the choice is kept after a restart.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_notify"
+        },
+        {
+          "action": "wait",
+          "selector": "id=notify_feed_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=notify_feed_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=notify_feed_0,checked=true"
+        },
+        {
+          "action": "click",
+          "selector": "id=notify_ok"
+        },
+        {
+          "action": "relaunch"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_settings"
+        },
+        {
+          "action": "click",
+          "selector": "id=settings_notify"
+        },
+        {
+          "action": "wait",
+          "selector": "id=notify_feed_0,checked=true"
+        }
+      ]
+    },
+    {
+      "id": "F55",
+      "screen": "Settings",
+      "feature": "notifications",
+      "given": "seed",
+      "description": "Turning a feed's notifications on and syncing posts a notification for its unread articles, which the device's notification service holds.",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "id=settings_notify"
+        },
+        {
+          "action": "wait",
+          "selector": "id=notify_feed_0"
+        },
+        {
+          "action": "click",
+          "selector": "id=notify_feed_0"
+        },
+        {
+          "action": "wait",
+          "selector": "id=notify_feed_0,checked=true"
+        },
+        {
+          "action": "click",
+          "selector": "id=notify_ok"
+        },
+        {
+          "action": "keyEvent",
+          "key": "Back",
+          "expect": "id=page_FeedList"
+        },
+        {
+          "action": "click",
+          "selector": "id=open_menu"
+        },
+        {
+          "action": "click",
+          "selector": "id=menu_sync_feeds",
+          "observe": {
+            "with": "system",
+            "of": "notifications",
+            "expect": "holds",
+            "pattern": "Oniro Atom Journal",
+            "withinMs": 15000
+          }
+        }
+      ]
     }
   ]
 }
