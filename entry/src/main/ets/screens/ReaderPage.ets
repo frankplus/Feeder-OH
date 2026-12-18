@@ -364,6 +364,7 @@ export struct ReaderPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_Reader')
     .onReady((ctx: NavDestinationContext) => {
       this.routeParam = (ctx.pathInfo.param as string) ?? '';

@@ -99,6 +99,30 @@ export default function feedParserTest() {
       expect(item(json, 0).datePublished).assertEqual(Date.UTC(2026, 9, 1, 6, 0, 0));
     })
 
+    it('summariesArePlainText', 0, () => {
+      const html = '&lt;p&gt;Article URL: &lt;a href="https://x.y"&gt;https://x.y&lt;/a&gt;&lt;/p&gt;';
+      const rss = parseFeed('<rss><channel><title>t</title>' +
+        '<item><guid>1</guid><description>' + html + '</description></item>' +
+        '<item><guid>2</guid><encoded><![CDATA[<p>Only <b>content</b></p>]]></encoded></item>' +
+        '</channel></rss>', 'application/rss+xml', 'http://localhost/rss.xml');
+      expect(item(rss, 0).summary).assertEqual('Article URL: https://x.y');
+      expect(item(rss, 0).contentHtml.startsWith('<p>')).assertTrue();
+      expect(item(rss, 1).summary).assertEqual('Only content');
+      const atom = parseFeed('<feed><title>t</title>' +
+        '<entry><id>1</id><summary type="html">' + html + '</summary></entry>' +
+        '<entry><id>2</id><content type="html">&lt;p&gt;Only content&lt;/p&gt;</content></entry>' +
+        '</feed>', 'application/atom+xml', 'http://localhost/atom.xml');
+      expect(item(atom, 0).summary).assertEqual('Article URL: https://x.y');
+      expect(item(atom, 1).summary).assertEqual('Only content');
+    })
+
+    it('entitiesDecode', 0, () => {
+      expect(htmlToText('It&rsquo;s &mdash; caf&eacute;&hellip; &Eacute; &yuml;'))
+        .assertEqual('It\u2019s \u2014 caf\u00e9\u2026 \u00c9 \u00ff');
+      expect(htmlToText('&#128640; &#x1F680; &#8217;')).assertEqual('\u{1F680} \u{1F680} \u2019');
+      expect(htmlToText('&#1114112; &bogus; a &amp;lt; b')).assertEqual('&#1114112; &bogus; a &lt; b');
+    })
+
     it('htmlIsNotAFeed', 0, () => {
       let code = '';
       try {

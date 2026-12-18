@@ -12,6 +12,7 @@ import { Feed } from './Feed';
 import { FeedItem } from './FeedItem';
 import { SearchResult } from './SearchResult';
 import { FeedError, FeedErrorCode, isFeedContentType, ParsedArticle, ParsedFeed, parseFeed } from './FeedParser';
+import { htmlToText, previewText } from './FeedText';
 import { httpGet } from './Http';
 import { looksLikeHtml } from './XmlDom';
 import { OpmlFeed, ParsedOpml, parseOpml, writeOpml } from './Opml';
@@ -82,12 +83,44 @@ export class FeedStore {
         await this.addItemNotifyColumn(db);
         db.version = 4;
       }
+      if (db.version < 5) {
+        // Earlier builds stored the summaries as the feed's HTML.
+        await this.cleanSummaries(db);
+        db.version = 5;
+      }
       this.store = db;
       // The reading settings live in the same preferences file as the blocklist; open them before the first page.
       SettingsStore.getInstance().init(context);
       scheduleSync();
     } catch (e) {
       hilog.error(0x0001, TAG, 'open failed: %{public}s', JSON.stringify(e));
+      throw e as Error;
+    }
+  }
+
+  /** Rewrites the stored summaries that hold markup, or nothing, as the plain previews the parser now gives. */
+  private async cleanSummaries(db: relationalStore.RdbStore): Promise<void> {
+    const ids: string[] = [];
+    const previews: string[] = [];
+    const rs = await db.querySql('SELECT id, summary, contentHtml, contentText FROM items ' +
+      'WHERE summary = \'\' OR summary LIKE \'%<%\' OR summary LIKE \'%&%\'');
+    try {
+      while (rs.goToNextRow()) {
+        const html = rs.getString(2);
+        ids.push(rs.getString(0));
+        previews.push(previewText(rs.getString(1), html === '' ? rs.getString(3) : htmlToText(html)));
+      }
+    } finally {
+      rs.close();
+    }
+    db.beginTransaction();
+    try {
+      for (let i = 0; i < ids.length; i++) {
+        await db.executeSql('UPDATE items SET summary = ? WHERE id = ?', [previews[i], ids[i]]);
+      }
+      db.commit();
+    } catch (e) {
+      db.rollBack();
       throw e as Error;
     }
   }

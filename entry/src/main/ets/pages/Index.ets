@@ -1,3 +1,4 @@
+import { AppColors } from '../theme/Theme';
 import { BackBridge, HomeShown } from '../common/BackBridge';
 import { FeedListPage } from '../screens/FeedListPage';
 import { AddFeedPage } from '../screens/AddFeedPage';
@@ -59,6 +60,9 @@ struct Index {
     .navDestination(this.routes)
     .hideTitleBar(true)
     .mode(NavigationMode.Stack)
+    // The page's colour also fills the areas behind the status bar and the navigation bar.
+    .backgroundColor(AppColors.background)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     // The home screen is not a NavDestination and gets no onShown: tell it when it is in front again.
     .onNavBarStateChange((visible: boolean) => {
       if (visible) {

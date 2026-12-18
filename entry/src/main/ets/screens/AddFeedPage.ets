@@ -209,6 +209,7 @@ export struct AddFeedPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_AddFeed')
   }
 }

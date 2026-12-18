@@ -233,6 +233,7 @@ export struct OpmlImportPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_OpmlImport')
   }
 }

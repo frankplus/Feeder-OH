@@ -959,6 +959,7 @@ export struct SettingsPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_Settings')
     .onShown(() => {
       this.load();

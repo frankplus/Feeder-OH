@@ -55,6 +55,12 @@ export function htmlToText(html: string): string {
   return s.trim();
 }
 
+/** The list's preview of an article: its summary as plain text, or its content's text when it has no summary. */
+export function previewText(summary: string, contentText: string): string {
+  const s = htmlToText(summary);
+  return s === '' ? contentText : s;
+}
+
 /** A feed's date, RFC 822 (RSS) or ISO 8601 (Atom, JSON Feed), to epoch milliseconds. */
 export function parseDate(s: string): number {
   const t = s.trim();

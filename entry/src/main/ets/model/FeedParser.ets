@@ -5,7 +5,7 @@
 // The formats are the contract: the same fixed test feeds parsed here must give what the original's parsers give.
 // A failure is typed (FeedError) so the add-feed screen can say which one happened.
 import { looksLikeXml, parseXml, XmlNode } from './XmlDom';
-import { firstImage, htmlToText, isImageMime, parseDate, resolve } from './FeedText';
+import { firstImage, htmlToText, isImageMime, parseDate, previewText, resolve } from './FeedText';
 
 export enum FeedErrorCode {
   InvalidUrl = 'InvalidUrl',
@@ -142,9 +142,9 @@ function parseRss(channel: XmlNode, url: string): ParsedFeed {
     }
     const encoded = item.textAny(['encoded']);
     const description = item.textAny(['description']);
-    a.summary = text(description);
     a.contentHtml = encoded.length > 0 ? encoded : description;
     a.contentText = htmlToText(a.contentHtml);
+    a.summary = previewText(description, a.contentText);
     a.datePublished = parseDate(text(item.textAny(['pubDate', 'date', 'issued'])));
     a.dateModified = parseDate(text(item.textAny(['date', 'updated'])));
     if (a.dateModified === 0) {
@@ -200,9 +200,10 @@ function parseAtom(root: XmlNode, url: string): ParsedFeed {
         contentHtml = content.allText();
       }
     }
-    a.summary = text(entry.textAny(['summary']));
-    a.contentHtml = contentHtml.length > 0 ? contentHtml : entry.textAny(['summary']);
+    const summary = entry.textAny(['summary']);
+    a.contentHtml = contentHtml.length > 0 ? contentHtml : summary;
     a.contentText = htmlToText(a.contentHtml);
+    a.summary = previewText(summary, a.contentText);
     a.datePublished = parseDate(text(entry.textAny(['published', 'updated'])));
     a.dateModified = parseDate(text(entry.textAny(['updated'])));
     if (a.dateModified === 0) {

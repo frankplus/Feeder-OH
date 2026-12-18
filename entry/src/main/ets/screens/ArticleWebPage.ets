@@ -9,13 +9,14 @@ import { AppColors, Size, Space, Type } from '../theme/Theme';
 import { AppBar, Icons, SecondaryButton } from '../kit/Kit';
 import { FeedStore } from '../model/FeedStore';
 import { FeedItem } from '../model/FeedItem';
+import { pageAddress } from '../model/ArticleAddress';
 
 const TAG = 'ArticleWeb';
 
 @ComponentV2
 export struct ArticleWebPage {
   @Consumer('pathStack') pathStack: NavPathStack = new NavPathStack();
-  /** The id of the article this screen shows (its NavDestination parameter). */
+  /** The article this screen shows, by id, or a web address (its NavDestination parameter). */
   @Local itemId: string = '';
   /** The article's own page address; empty when the article or its url is missing. */
   @Local url: string = '';
@@ -24,19 +25,12 @@ export struct ArticleWebPage {
   private controller: webview.WebviewController = new webview.WebviewController();
   private store: FeedStore = FeedStore.getInstance();
 
-  /** Read the article and take its own page's address. A parameter that is already a web address (the reader's
-   *  "open links with" opens one) is loaded as it is. Called on the NavDestination's ready and shown. */
+  /** Take the address to show: the article's own page, or the parameter itself when it is a link from the reader.
+   *  Called on the NavDestination's ready and shown. */
   private async load(): Promise<void> {
-    if (this.itemId.startsWith('http://') || this.itemId.startsWith('https://')) {
-      if (this.url !== this.itemId) {
-        this.failed = false;
-        this.url = this.itemId;
-      }
-      return;
-    }
     try {
       const item: FeedItem | null = await this.store.getItem(this.itemId);
-      const next = item === null ? '' : item.url;
+      const next = pageAddress(this.itemId, item);
       if (next !== this.url) {
         this.failed = false;
         this.url = next;
@@ -158,6 +152,7 @@ export struct ArticleWebPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_ArticleWeb')
     .onReady((ctx: NavDestinationContext) => {
       this.itemId = ctx.pathInfo.param as string;

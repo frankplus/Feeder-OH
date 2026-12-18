@@ -198,6 +198,7 @@ export struct TextSettingsPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_TextSettings')
     .onShown(() => {
       this.load();

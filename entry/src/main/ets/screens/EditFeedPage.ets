@@ -266,6 +266,7 @@ export struct EditFeedPage {
       .backgroundColor(AppColors.background)
     }
     .hideTitleBar(true)
+    .backgroundColor(AppColors.background)
     .id('page_EditFeed')
     .onReady((ctx: NavDestinationContext) => {
       this.routeParam = (ctx.pathInfo.param as string) ?? '';

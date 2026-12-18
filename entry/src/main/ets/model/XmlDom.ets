@@ -111,7 +111,49 @@ function isSpace(ch: string): boolean {
   return ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r';
 }
 
-/** Decodes the XML entities a feed uses. */
+// The HTML entities of U+00A0 to U+00FF, in code point order.
+const LATIN1_ENTITIES: string = 'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 ' +
+  'sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc ' +
+  'Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve ' +
+  'Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute ' +
+  'acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ' +
+  'ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml';
+
+// The punctuation and symbols feeds write by name, as name and code point.
+const OTHER_ENTITIES: string = 'OElig 338 oelig 339 Scaron 352 scaron 353 Yuml 376 circ 710 tilde 732 ' +
+  'ensp 8194 emsp 8195 thinsp 8201 zwnj 8204 zwj 8205 lrm 8206 rlm 8207 ndash 8211 mdash 8212 lsquo 8216 ' +
+  'rsquo 8217 sbquo 8218 ldquo 8220 rdquo 8221 bdquo 8222 dagger 8224 Dagger 8225 bull 8226 hellip 8230 ' +
+  'permil 8240 prime 8242 Prime 8243 lsaquo 8249 rsaquo 8250 euro 8364 trade 8482 larr 8592 uarr 8593 ' +
+  'rarr 8594 darr 8595 harr 8596 minus 8722 infin 8734 asymp 8776 ne 8800 le 8804 ge 8805';
+
+function namedEntities(): Map<string, string> {
+  const out: Map<string, string> = new Map<string, string>();
+  const latin: string[] = LATIN1_ENTITIES.split(' ');
+  for (let i = 0; i < latin.length; i++) {
+    out.set(latin[i], String.fromCharCode(0xA0 + i));
+  }
+  const other: string[] = OTHER_ENTITIES.split(' ');
+  for (let i = 0; i + 1 < other.length; i += 2) {
+    out.set(other[i], String.fromCharCode(parseInt(other[i + 1], 10)));
+  }
+  out.set('amp', '&');
+  out.set('lt', '<');
+  out.set('gt', '>');
+  out.set('quot', '"');
+  out.set('apos', '\'');
+  // A plain space, so that collapsing whitespace treats it as one.
+  out.set('nbsp', ' ');
+  return out;
+}
+
+const NAMED_ENTITIES: Map<string, string> = namedEntities();
+
+/** The character of a numeric reference, or the reference as written when it names none. */
+function fromCode(code: number, written: string): string {
+  return isNaN(code) || code <= 0 || code > 0x10FFFF ? written : String.fromCodePoint(code);
+}
+
+/** Decodes the XML and HTML entities a feed uses. */
 export function decodeEntities(s: string): string {
   if (s.indexOf('&') < 0) {
     return s;
@@ -133,26 +175,13 @@ export function decodeEntities(s: string): string {
       continue;
     }
     const body = s.slice(amp + 1, semi);
-    if (body === 'amp') {
-      out += '&';
-    } else if (body === 'lt') {
-      out += '<';
-    } else if (body === 'gt') {
-      out += '>';
-    } else if (body === 'quot') {
-      out += '"';
-    } else if (body === 'apos') {
-      out += '\'';
-    } else if (body === 'nbsp') {
-      out += ' ';
-    } else if (body.startsWith('#x') || body.startsWith('#X')) {
-      const code = parseInt(body.slice(2), 16);
-      out += isNaN(code) ? ('&' + body + ';') : String.fromCharCode(code);
+    const written = '&' + body + ';';
+    if (body.startsWith('#x') || body.startsWith('#X')) {
+      out += fromCode(parseInt(body.slice(2), 16), written);
     } else if (body.startsWith('#')) {
-      const code = parseInt(body.slice(1), 10);
-      out += isNaN(code) ? ('&' + body + ';') : String.fromCharCode(code);
+      out += fromCode(parseInt(body.slice(1), 10), written);
     } else {
-      out += '&' + body + ';';
+      out += NAMED_ENTITIES.get(body) ?? written;
     }
     i = semi + 1;
   }
