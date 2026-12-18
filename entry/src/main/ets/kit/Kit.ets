@@ -1264,7 +1264,9 @@ export struct NavDrawer {
       height: frame.length === 3 ? frame[0] : '100%',
       cornerRadius: 0,
       autoCancel: true,
-      transition: TransitionEffect.move(TransitionEdge.START).animation({ duration: 250, curve: Curve.Friction }),
+      // One each: `transition` would move the scrim in with the panel, a dark strip beside it instead of a page that dims.
+      dialogTransition: TransitionEffect.move(TransitionEdge.START).animation({ duration: 250, curve: Curve.Friction }),
+      maskTransition: TransitionEffect.OPACITY.animation({ duration: 250, curve: Curve.Friction }),
       onDidDisappear: () => {
         this.isOpen = false;
         this.dialogId = -1;
