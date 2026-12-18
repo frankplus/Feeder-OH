@@ -14,4 +14,7 @@ oh-package-lock.json5
 local.properties
 .opencode/
 .claude/
-signatures/material/
+signatures/
+.vscode/
+.factory/bin/
+.factory/verify/*/walk/
