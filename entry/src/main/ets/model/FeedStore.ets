@@ -36,6 +36,7 @@ export class FeedStore {
   private store: relationalStore.RdbStore | null = null;
   private context: common.Context | null = null;
   private settings: preferences.Preferences | null = null;
+  private exportQueue: Promise<void> = Promise.resolve();
 
   static getInstance(): FeedStore {
     if (FeedStore.instance === null) {
@@ -801,12 +802,19 @@ export class FeedStore {
   /** Writes the subscription list as OPML 1.1 to a file in the app's own storage and returns its path. */
   async exportOpmlToFile(): Promise<string> {
     const xml: string = await this.exportOpml();
+    // Each export truncates the same file. Let later writes proceed even if this one fails.
+    const result: Promise<string> = this.exportQueue.then(() => this.writeOpmlFile(xml));
+    this.exportQueue = result.then(() => {}, () => {});
+    return result;
+  }
+
+  private async writeOpmlFile(xml: string): Promise<string> {
     const path: string = this.ctx().filesDir + '/' + EXPORT_FILE;
-    const file = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    const file: fs.File = await fs.open(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
     try {
-      fs.writeSync(file.fd, xml);
+      await fs.write(file.fd, xml);
     } finally {
-      fs.closeSync(file);
+      await fs.close(file);
     }
     hilog.info(0x0001, TAG, 'exported OPML to %{public}s', path);
     return path;
